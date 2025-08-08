@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { postExperience } from '@/app/utils/apiClient'
+import { useExperience } from '@/app/context/ExperienceContext';
 
-export default function AdminExperienceForm({ onNewExperience }) {
+export default function AdminExperienceForm() {
   const [form, setForm] = useState({
-    userId: '', // put your actual userId here or fetch it dynamically
+    userId: '',
     title: '',
     company: '',
     description: '',
@@ -12,6 +14,8 @@ export default function AdminExperienceForm({ onNewExperience }) {
     periodEnd: '',
   })
   const [message, setMessage] = useState('')
+
+  const { onAdd } = useExperience();
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -22,15 +26,7 @@ export default function AdminExperienceForm({ onNewExperience }) {
     setMessage('Saving...')
 
     try {
-      const res = await fetch('http://localhost:4000/api/experience', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-
-      if (!res.ok) throw new Error('Failed to save')
-      const newExp = await res.json()
-
+      const newExp = await postExperience(form)  // use helper here
       setMessage('Saved successfully!')
       setForm({
         userId: '',
@@ -41,7 +37,7 @@ export default function AdminExperienceForm({ onNewExperience }) {
         periodEnd: '',
       })
 
-      if (onNewExperience) onNewExperience(newExp)
+      if (onAdd) console.log(onAdd(newExp))
     } catch (err) {
       setMessage('Error saving: ' + err.message)
     }

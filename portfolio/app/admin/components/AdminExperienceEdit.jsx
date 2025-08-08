@@ -1,10 +1,14 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
+import { updateExperience, deleteExperience } from '@/app/utils/apiClient';
+import { useExperience } from '@/app/context/ExperienceContext';
 
-export default function AdminExperienceEdit({ experiences, onUpdate, onDelete }) {
+export default function AdminExperienceEdit() {
   const [editData, setEditData] = useState(null)
   const [message, setMessage] = useState('')
+
+  const { experiences, onUpdate, onDelete } = useExperience();
 
   const handleEditClick = (exp) => {
     setEditData(exp)
@@ -20,15 +24,7 @@ export default function AdminExperienceEdit({ experiences, onUpdate, onDelete })
     setMessage('Updating...')
 
     try {
-      const res = await fetch(`http://localhost:4000/api/experience/${editData._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editData),
-      })
-
-      if (!res.ok) throw new Error('Update failed')
-
-      const updated = await res.json()
+      const updated = await updateExperience(editData._id, editData)  // helper used here
       onUpdate(updated)
       setEditData(null)
       setMessage('Updated successfully')
@@ -41,15 +37,10 @@ export default function AdminExperienceEdit({ experiences, onUpdate, onDelete })
     if (!confirm('Are you sure you want to delete this experience?')) return
 
     try {
-      const res = await fetch(`http://localhost:4000/api/experience/${id}`, {
-        method: 'DELETE',
-      })
-
-      if (!res.ok) throw new Error('Delete failed')
-
+      await deleteExperience(id)  // helper used here
       onDelete(id)
-    } catch {
-      alert('Failed to delete')
+    } catch (err) {
+      alert(err.message || 'Failed to delete')
     }
   }
 

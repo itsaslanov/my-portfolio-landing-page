@@ -5,6 +5,7 @@ const workSchema = new mongoose.Schema({
   usedTech: { type: String, required: true },
   projectImage: { type: String, required: true },
   description: { type: String, required: true },
+  projectPreview: { type: String, required: true },
 });
 
 const Work = mongoose.model('Work', workSchema);
