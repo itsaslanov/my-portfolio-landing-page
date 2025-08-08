@@ -6,7 +6,7 @@ const router = express.Router();
 // Get user info (assuming only one user)
 router.get('/', async (req, res) => {
   try {
-    const user = await User.findOne(); // first user
+    const user = await User.findOne({}); // first user
     res.json(user);
   } catch (err) {
     res.status(500).json({ message: err.message });

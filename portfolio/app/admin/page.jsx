@@ -8,7 +8,7 @@ export default function Page() {
     <div>
       <h1>Experience Admin Panel</h1>
       <AdminExperienceForm />
-      <AdminExperienceEdit/>
+      <AdminExperienceEdit />
     </div>
   )
 }

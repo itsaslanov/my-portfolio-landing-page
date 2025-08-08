@@ -7,7 +7,10 @@ const ExperienceContext = createContext()
 
 export function ExperienceProvider({ children }) {
 
+  console.log('ExperienceProvider rendered');
+
   const [experiences, setExperiences] = useState([])
+
 
   useEffect(() => {
     const loadExperiences = async () => {
@@ -19,11 +22,16 @@ export function ExperienceProvider({ children }) {
       }
     }
 
+    // Fetch initially
     loadExperiences()
   }, [])
 
   const onAdd = (newExp) => {
-    setExperiences(prev => [...prev, newExp])
+    setExperiences(prev => {
+      console.log('Previous experiences:', prev)
+      console.log('Adding new experience:', newExp)
+      return [...prev, newExp]
+    })
   }
 
   const onUpdate = (updatedExp) => {

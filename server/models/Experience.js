@@ -3,19 +3,19 @@ import mongoose from "mongoose";
 const experienceSchema = new mongoose.Schema({
   title: {
     type: String,
-    required: true
+    required: false
   },
   company: {
     type: String,
-    required: true
+    required: false
   },
   description: {
     type: String,  // Array of bullet points
-    required: true
+    required: false
   },
   periodStart: {
     type: Date,
-    required: true
+    required: false
   },
   periodEnd: {
     type: Date,

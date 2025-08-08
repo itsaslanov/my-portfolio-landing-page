@@ -27,6 +27,8 @@ export default function AdminExperienceForm() {
 
     try {
       const newExp = await postExperience(form)  // use helper here
+      onAdd(newExp);
+
       setMessage('Saved successfully!')
       setForm({
         userId: '',
@@ -37,7 +39,6 @@ export default function AdminExperienceForm() {
         periodEnd: '',
       })
 
-      if (onAdd) console.log(onAdd(newExp))
     } catch (err) {
       setMessage('Error saving: ' + err.message)
     }

@@ -1,6 +1,16 @@
 import { API_BASE_URL } from '@/app/utils/api';
 
 // -------------------
+// GET user
+// -------------------
+export const fetchUser = async () => {
+  const res = await fetch(`${API_BASE_URL}/api/user`);
+  if(!res.ok) throw new Error("Failed to fetch user");
+
+  return res.json();
+}
+
+// -------------------
 // GET all experiences
 // -------------------
 export const fetchExperiences = async () => {
