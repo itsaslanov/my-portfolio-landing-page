@@ -11,6 +11,16 @@ export const fetchUser = async () => {
 }
 
 // -------------------
+// Fetch all work
+// -------------------
+export const fetchAllWork = async () => {
+  const res = await fetch(`${API_BASE_URL}/api/work`);
+  if(!res.ok) throw new Error("Failed to fetch work");
+
+  return res.json();
+}
+
+// -------------------
 // GET all experiences
 // -------------------
 export const fetchExperiences = async () => {

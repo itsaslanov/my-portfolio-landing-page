@@ -3,6 +3,7 @@
 :root {
   --background: #030411;
   --foreground: #6F7078;
+  --techColor: #2F44CE;
 }
 
 @theme inline {
@@ -25,6 +26,10 @@ body {
   font-family: "Open Sans", sans-serif;
   font-size: 16px;
   font-weight: 400;
+}
+
+body .tech__color {
+  color: var(--techColor);
 }
 
 
