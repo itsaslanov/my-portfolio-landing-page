@@ -22,24 +22,26 @@ export default function WorkComponent() {
 
   return (
     <>
-      <h2 className="text-lg font-bold text-white mb-[40px]">Work</h2>
+      <h2 className="sm:text-lg text-base font-bold text-white md:mb-[40px] mb-[30px]">Work</h2>
 
       {work.map((card, index) => (
         <div key={index} className="work-container">
           <div className="bg-gradient-to-r from-transparent via-neutral-700 to transparent h-[1px] w-full" />
-          <div className="flex justify-between py-[30px] items-center">
+          <div className="flex justify-between md:py-[30px] py-[20px] items-center">
             <div className="left-side">
-              <h2 className="text-xl text-white font-semibold">{card.projectName}</h2>
+              <h2 className="md:text-xl text-base text-white font-semibold">{card.projectName}</h2>
               <div className="flex gap-2 mt-[5px]">
                 {card.usedTech && card.usedTech.split(', ').map((tech, index) => (
-                  <span key={index} className="tech__color text-sm font-semibold">
+                  <span key={index} className="tech__color md:text-sm text-xs font-semibold">
                     {tech}
                   </span>
                 ))}
               </div>
             </div>
             <div className="right-side">
-              Read more
+              <span className="text-sm">
+                Read more
+              </span>
             </div>
           </div>
         </div>

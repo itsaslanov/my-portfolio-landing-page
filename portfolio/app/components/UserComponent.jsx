@@ -1,13 +1,12 @@
 'use client';
 
-import { motion } from "motion/react"
-
 import { fetchUser } from "../utils/apiClient";
 import { useEffect, useState } from "react";
 
 export default function UserComponent() {
 
   const [user, setUser] = useState('');
+  const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
     const getUser = async () => {
@@ -18,30 +17,49 @@ export default function UserComponent() {
     getUser();
   }, [])
 
+  const toggleReadMore = () => {
+    setIsExpanded(prev => !prev);
+  };
+
+  function shortText(text) {
+    if (typeof text !== 'string') return ''
+    return text.split(" Currently")[0];
+  }
+
+
   return (
     <>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-      className="header">
+      <div className="header">
         {/* User picture, NAME and JOB */}
-        <div className="flex items-center gap-[16px] mt-[40px]">
+        <div className="flex items-center gap-[16px] md:mt-[40px] mt-[30px]">
           <div className="flex items-center">
             <img className="w-[70px]" src="user.png" alt="user png" />
           </div>
           <div>
-            <div className="flex items-center" >
+            <div className="flex items-center gap-1" >
               <span className="sm:text-lg text-base font-bold text-white">{user.fullName}</span>
+              <img className="w-[20px]" src="verified.png" />
             </div>
             <p>{user.headline}</p>
           </div>
         </div>
 
         {/* User BIO */}
-        <div className="user__bio mt-[40px]">
-          <span>
+        <div className="user__bio md:mt-[40px] mt-[30px] hidden md:block">
+          <span className="leading-relaxed">
             {user.about}
           </span>
         </div>
-      </motion.div>
+
+        <div className="user__bio md:mt-[40px] mt-[30px] block md:hidden">
+          <span className="leading-relaxed">
+            {isExpanded ? user.about : `${shortText(user.about)}`}
+          </span>
+          <button onClick={toggleReadMore} style={{ cursor: "pointer", textDecoration: "underline", border: "none", padding: "0 5px" }}>
+            {isExpanded ? " Read less" : "Read more"}
+          </button>
+        </div>
+      </div>
     </>
   );
 }

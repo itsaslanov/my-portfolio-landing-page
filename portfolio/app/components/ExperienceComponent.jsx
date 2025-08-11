@@ -35,9 +35,9 @@ export function ExperienceComponent() {
   const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="c-space section-spacing" ref={containerRef}>
-      <h2 className="text-lg font-bold text-white">Experience</h2>
-      <div ref={ref} className="relative mb-[40px]">
+    <div className="c-space section-spacing" ref={containerRef}>
+      <h2 className="sm:text-lg text-base font-bold text-white">Experience</h2>
+      <div ref={ref} className="relative md:mb-[40px] mb-[30px]">
         {items.map((item, index) => (
           <div
             key={index}
@@ -61,9 +61,9 @@ export function ExperienceComponent() {
                 <br />
                 <span className="text-base font-semibold">{item.title}</span>
                 <br />
-                <span className="text-base font-normal uppercase">{item.company}</span>
+                <span className="text-sm font-normal uppercase">{item.company}</span>
               </div>
-              <p className="mb-3 font-normal">
+              <p className="mb-3 font-normal leading-relaxed">
                 {item.description}
               </p>
             </div>
@@ -89,7 +89,7 @@ export function ExperienceComponent() {
           />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
