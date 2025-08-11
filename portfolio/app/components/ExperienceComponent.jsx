@@ -41,7 +41,7 @@ export function ExperienceComponent() {
         {items.map((item, index) => (
           <div
             key={index}
-            className="flex justify-start pt-10 md:pt-[40px] md:gap-10"
+            className="flex justify-start pt-[30px] md:pt-[40px] md:gap-10"
           >
             <div className="sticky z-40 flex flex-col items-center self-start max-w-xs md:flex-row top-40 lg:max-w-sm md:w-full">
               <div className="absolute flex items-center justify-center w-5 h-5 rounded-full top-[10px] -left-[6px] bg-midnight">
