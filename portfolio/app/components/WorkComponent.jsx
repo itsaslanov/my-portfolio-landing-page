@@ -39,9 +39,9 @@ export default function WorkComponent() {
               </div>
             </div>
             <div className="right-side">
-              <span className="text-sm">
-                Read more
-              </span>
+              <button className="text-sm flex items-center gap-1 cursor-pointer transition-opacity duration-100 hover:opacity-50">
+                  Read more <img className="w-5" src="arrow-right.svg" alt="arrow right" />
+              </button>
             </div>
           </div>
         </div>
