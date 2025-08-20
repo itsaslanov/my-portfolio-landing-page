@@ -11,6 +11,7 @@ const openSans = Open_Sans({
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <title>Aziz.kr</title>
       <body
         className={`${openSans.variable} antialiased container mx-auto sm:w-[712px] px-6 sm:px-0`}
 
