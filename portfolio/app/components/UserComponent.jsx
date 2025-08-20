@@ -52,7 +52,7 @@ export default function UserComponent() {
         </div>
 
         <div className="user__bio md:mt-[40px] mt-[30px] block md:hidden">
-          <span className="leading-relaxed sm:text-[14px] text-[13px]">
+          <span className="leading-relaxed sm:text-[14px] text-[15px]">
             {isExpanded ? user.about : `${shortText(user.about)}...`}
           </span>
           <button onClick={toggleReadMore} style={{ cursor: "pointer", textDecoration: "underline", border: "none", padding: "0 0px" }}>
