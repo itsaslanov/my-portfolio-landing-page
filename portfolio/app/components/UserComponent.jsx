@@ -23,7 +23,7 @@ export default function UserComponent() {
 
   function shortText(text) {
     if (typeof text !== 'string') return ''
-    return text.split("Currently")[0];
+    return text.split(". Currently")[0];
   }
 
 
@@ -53,7 +53,7 @@ export default function UserComponent() {
 
         <div className="user__bio md:mt-[40px] mt-[30px] block md:hidden">
           <span className="leading-relaxed sm:text-[14px] text-[13px]">
-            {isExpanded ? user.about : `${shortText(user.about)}`}
+            {isExpanded ? user.about : `${shortText(user.about)}...`}
           </span>
           <button onClick={toggleReadMore} style={{ cursor: "pointer", textDecoration: "underline", border: "none", padding: "0 0px" }}>
             {isExpanded ? "Read less" : " Read more"}
