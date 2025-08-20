@@ -1,12 +1,21 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
+import 'dotenv/config';
 
 const connectDB = async () => {
   try {
-    mongoose.connection.on('conncected', ()=> console.log('Database connected'))
-    await mongoose.connect(`${process.env.MONGODB_URL}/pingup`)
-  } catch (error) {
-    console.log(error.message)
-  }
-}
+    const conn = await mongoose.connect(process.env.MONGO_URL, {
+      dbName: 'pingup', // specify database name here instead of in the URL
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
 
-export default connectDB
+    mongoose.connection.on('connected', () => console.log('Database connected'));
+
+    return conn; // return the connection for GridFS
+  } catch (error) {
+    console.error('MongoDB connection error:', error.message);
+    process.exit(1);
+  }
+};
+
+export default connectDB;

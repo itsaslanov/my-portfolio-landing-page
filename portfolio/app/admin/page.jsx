@@ -1,14 +1,16 @@
 'use client'
 import AdminExperienceForm from '../admin/components/AdminExperienceForm'
 import AdminExperienceEdit from '../admin/components/AdminExperienceEdit'
+import AdminCreateNewProject from '../admin/components/AdminCreateNewProject'
 
 export default function Page() {
 
   return (
-    <div>
-      <h1>Experience Admin Panel</h1>
-      <AdminExperienceForm />
-      <AdminExperienceEdit />
-    </div>
+    // <div className='flex gap-10 mt-[30px]'>
+    //   <AdminExperienceForm />
+    //   <AdminExperienceEdit />
+    // </div>
+
+    <AdminCreateNewProject />
   )
 }

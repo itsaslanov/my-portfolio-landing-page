@@ -46,7 +46,7 @@ export default function AdminExperienceEdit() {
 
   return (
     <div>
-      <h2>Experience List</h2>
+      <h1 className='text-white mb-[30px]'>Experience List</h1>
       <ul>
         {experiences.map(exp => (
           <li key={exp._id}>

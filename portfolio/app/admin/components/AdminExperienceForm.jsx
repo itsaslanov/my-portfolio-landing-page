@@ -46,6 +46,7 @@ export default function AdminExperienceForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+      <h1 className='text-white mb-[30px]'>Create new experience list</h1>
       <input
         name="userId"
         value={form.userId}
