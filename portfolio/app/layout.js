@@ -1,4 +1,3 @@
-import { ExperienceProvider } from './context/ExperienceContext'
 import { Open_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -16,9 +15,7 @@ export default function RootLayout({ children }) {
         className={`${openSans.variable} antialiased container mx-auto sm:w-[712px] px-6 sm:px-0`}
 
       >
-        <ExperienceProvider>
           {children}
-        </ExperienceProvider>
       </body>
     </html>
   );

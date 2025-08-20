@@ -1,6 +1,6 @@
 'use client';
 
-import { fetchAllWork } from "@/app/utils/apiClient";
+import { WORK_API } from "@/app/utils/ClientApi";
 import { useState, useEffect } from "react";
 import WorkDetails from "./WorkDetails";
 import { motion, useMotionValue, useSpring } from "motion/react";
@@ -26,7 +26,7 @@ export default function WorkComponent() {
 
   useEffect(() => {
     const fetchedAllWork = async () => {
-      const data = await fetchAllWork();
+      const data = await WORK_API();
       setWork(data);
     }
 
@@ -61,7 +61,7 @@ export default function WorkComponent() {
                   className="text-sm cursor-pointer transition-opacity duration-100 hover:opacity-50"
                   onClick={() => setSelectedWork(card)}
                 >
-                  Preview
+                  Read more
                 </button>
               </div>
             </div>

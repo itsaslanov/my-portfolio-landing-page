@@ -1,6 +1,6 @@
 'use client';
 
-import { fetchUser } from "../utils/apiClient";
+import { USER_API } from '@/app/utils/ClientApi';
 import { useEffect, useState } from "react";
 
 export default function UserComponent() {
@@ -10,7 +10,7 @@ export default function UserComponent() {
 
   useEffect(() => {
     const getUser = async () => {
-      const fetchedUser = await fetchUser();
+      const fetchedUser = await USER_API();
       setUser(fetchedUser);
     }
 

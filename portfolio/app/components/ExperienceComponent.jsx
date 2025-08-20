@@ -1,7 +1,7 @@
 "use client";
 import { useScroll, useTransform, motion } from "framer-motion";
 import React, { useEffect, useRef, useState } from "react";
-import { fetchExperiences } from '@/app/utils/apiClient';
+import { EXPERIENCE_API } from '@/app/utils/ClientApi';
 import { formatDateRange } from "../utils/formatDateRange";
 
 export function ExperienceComponent() {
@@ -12,7 +12,7 @@ export function ExperienceComponent() {
 
   useEffect(() => {
     const getExperiences = async () => {
-      const data = await fetchExperiences();
+      const data = await EXPERIENCE_API();
       setItems(data);
     };
 
@@ -28,14 +28,14 @@ export function ExperienceComponent() {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 10%", "end 50%"],
+    offset: ["start 10%", "end 53%"],
   });
 
   const heightTransform = useTransform(scrollYProgress, [0, 1], [0, height]);
   const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
 
   return (
-    <div className="c-space section-spacing" ref={containerRef}>
+    <div className="c-space section-spacing md:mb-[0px] mb-[80px]" ref={containerRef}>
       <h2 className="sm:text-lg text-base font-bold text-white">Experience</h2>
       <div ref={ref} className="relative md:mb-[40px] mb-[30px]">
         {items.map((item, index) => (
@@ -44,7 +44,7 @@ export function ExperienceComponent() {
             className="flex justify-start pt-[30px] md:pt-[40px] md:gap-10"
           >
             <div className="sticky z-40 flex flex-col items-center self-start max-w-xs md:flex-row top-40 lg:max-w-sm md:w-full">
-              <div className="absolute flex items-center justify-center w-5 h-5 rounded-full top-[10px] -left-[6px] bg-midnight">
+              <div className="absolute flex items-center justify-center w-5 h-5 rounded-full -top-[0px] -left-[6px] bg-midnight">
                 <div className="w-[12px] h-[12px] border rounded-full bg-neutral-800 " />
               </div>
 

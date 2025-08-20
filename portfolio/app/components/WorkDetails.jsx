@@ -23,7 +23,7 @@ export default function WorkDetails({
         >
           <img src="close.svg" className="w-6 h-6" />
         </button>
-        <img src="ui.avif" alt={projectName} className="w-full" />
+        <img src={projectImage} alt={projectName} className="w-full" />
         <div className="p-5">
 
           <h2 className="md:text-xl text-base text-white font-semibold mb-[15px]">{projectName}</h2>
