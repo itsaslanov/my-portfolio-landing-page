@@ -88,7 +88,7 @@ export const WORK_API = async () => {
     },
     {
       _id: "68982d3525620391cb289f93",
-      projectName: "Wave glassmorphism web design",
+      projectName: "Wave glassmorphism web designasdasdasdasdasdasd",
       usedTech: "Figma, Transparent, Typography",
       projectImage: "wave-web-design.png",
       description:
