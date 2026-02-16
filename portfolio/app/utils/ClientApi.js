@@ -102,7 +102,7 @@ export const SOCIAL_API = async () => {
   return [
     {
       _id: "1231231232152365346123",
-      name: "Instagram",
+      name: "Instagramasdasdasdas",
       link: "https://www.instagram.com/ase.solo",
     },
     {
