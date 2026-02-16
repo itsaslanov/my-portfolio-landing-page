@@ -78,15 +78,6 @@ export const WORK_API = async () => {
       projectPreview: "https://todo-easy-app.netlify.app/",
     },
     {
-      _id: "68982d3525620391cb289f92",
-      projectName: "Sunnyside agency (Frontend Mentor)",
-      usedTech: "Css3, Bem, Es6+",
-      projectImage: "sunnyside.jpg",
-      description:
-        "A fully responsive personal portfolio to showcase my skills, projects, and contact info.",
-      projectPreview: "https://03-sunnyside.netlify.app/",
-    },
-    {
       _id: "68982d3525620391cb289f93",
       projectName: "Jelsiye web design for portfolio",
       usedTech: "Figma, AdobePhotoshop, Typography",
