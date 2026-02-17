@@ -63,7 +63,7 @@ export function ExperienceComponent() {
                 <br />
                 <span className="text-sm font-normal uppercase">{item.company}</span>
               </div>
-              <p className="mb-3 font-normal leading-relaxed">
+              <p className="mb-3 font-normal leading-relaxed ">
                 {item.description}
               </p>
             </div>

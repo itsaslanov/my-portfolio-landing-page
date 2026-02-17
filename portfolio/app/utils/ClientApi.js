@@ -51,6 +51,16 @@ export const EXPERIENCE_API = async () => {
 export const WORK_API = async () => {
   return [
     {
+      _id: "68982c8b25620391c1289f8c",
+      projectName: "UI design for aziz.kr",
+      usedTech: "Figma, AdobePhotoshop, Typography",
+      projectImage: "ui.png",
+      description:
+        "A fully responsive personal portfolio to showcase my skills, projects, and contact info.",
+      projectPreview: "https://www.behance.net/gallery/244273017/UI-design-for-Azizkr",
+    },
+
+    {
       _id: "68982c8b25620391cb289f8c",
       projectName: "Beta Pro Tutor",
       usedTech: "Bootstrap5, Es6+, Swiperjs",
