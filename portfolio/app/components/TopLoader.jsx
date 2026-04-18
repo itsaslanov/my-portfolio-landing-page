@@ -37,7 +37,7 @@ export default function TopLoader() {
   if (!visible) return null;
 
   return (
-    <div className="fixed top-0 left-0 w-full h-[3px] z-[9999] overflow-hidden">
+    <div className="fixed top-0 left-0 w-full h-[1.5px] z-[9999] overflow-hidden">
       <div
         className="h-full transition-all duration-300 ease-out"
         style={{
