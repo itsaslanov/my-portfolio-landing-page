@@ -4,6 +4,7 @@ import TopLoader from "./components/TopLoader";
 import { LanguageProvider } from "./context/LanguageContext";
 import LanguageToggle from "./components/LanguageToggle";
 import { LoaderProvider } from '@/app/context/LoaderContext';
+import ClientEffects from "./components/ClientEffects";
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
@@ -13,10 +14,11 @@ const openSans = Open_Sans({
 
 // ✅ correct Next.js way
 export const metadata = {
-  title: "Aziz.kr",
+  title: "aziz.kr / portfolio",
 };
 
 export default function RootLayout({ children }) {
+
   return (
     <html lang="en">
       <body 
@@ -26,6 +28,7 @@ export default function RootLayout({ children }) {
         <LanguageProvider>
           <TopLoader /> 
           <LanguageToggle />
+            <ClientEffects />
           {children}
         </LanguageProvider>
         </LoaderProvider>

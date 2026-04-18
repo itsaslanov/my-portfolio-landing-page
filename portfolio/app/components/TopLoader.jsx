@@ -32,7 +32,7 @@ export default function TopLoader() {
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, [loadingKey]); // 🔥 IMPORTANT PART
+  }, [loadingKey]); // 
 
   if (!visible) return null;
 
