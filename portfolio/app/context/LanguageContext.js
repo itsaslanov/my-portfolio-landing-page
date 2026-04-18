@@ -8,7 +8,7 @@ export function LanguageProvider({ children }) {
   const [locale, setLocale] = useState(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem('locale') || 'en';
+    const saved = localStorage.getItem('locale') || 'ko';
     setLocale(saved);
   }, []);
 
@@ -19,7 +19,7 @@ export function LanguageProvider({ children }) {
   }, [locale]);
 
   const toggleLanguage = () => {
-    setLocale((prev) => (prev === 'en' ? 'ko' : 'en'));
+    setLocale((prev) => (prev === 'ko' ? 'en' : 'ko'));
   };
 
   // ✅ ADD THIS

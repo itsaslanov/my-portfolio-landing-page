@@ -31,6 +31,23 @@ export default function LanguageToggle() {
         zIndex: 1
       }}
     >
+      {/* KO */}
+      <button
+        onClick={() => handleChange('ko')}
+        style={{
+          padding: '6px 10px',
+          borderRadius: 999,
+          fontSize: 12,
+          fontWeight: '600',
+          border: 'none',
+          cursor: 'pointer',
+          background: locale === 'ko' ? '#fff' : 'transparent',
+          color: locale === 'ko' ? '#000' : '#aaa',
+          transition: 'all 0.2s ease',
+        }}
+      >
+        Korean
+      </button>
       {/* EN */}
       <button
         onClick={() => handleChange('en')}
@@ -49,23 +66,7 @@ export default function LanguageToggle() {
         English
       </button>
 
-      {/* KO */}
-      <button
-        onClick={() => handleChange('ko')}
-        style={{
-          padding: '6px 10px',
-          borderRadius: 999,
-          fontSize: 12,
-          fontWeight: '600',
-          border: 'none',
-          cursor: 'pointer',
-          background: locale === 'ko' ? '#fff' : 'transparent',
-          color: locale === 'ko' ? '#000' : '#aaa',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        Korean
-      </button>
+
     </div>
   );
 }
