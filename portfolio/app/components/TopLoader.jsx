@@ -1,39 +1,38 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLoader } from '@/app/context/LoaderContext';
 
 export default function TopLoader() {
+  const { loadingKey } = useLoader();
+
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     let value = 0;
+    setVisible(true);
+    setProgress(0);
 
     const interval = setInterval(() => {
       value += Math.random() * 10;
-
-      if (value >= 90) value = 90; // slow near end
+      if (value >= 90) value = 90;
       setProgress(value);
     }, 200);
 
     const finish = () => {
       clearInterval(interval);
       setProgress(100);
-
       setTimeout(() => setVisible(false), 400);
     };
 
-    if (document.readyState === 'complete') {
-      finish();
-    } else {
-      window.addEventListener('load', finish);
-    }
+    const timeout = setTimeout(finish, 800);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener('load', finish);
+      clearTimeout(timeout);
     };
-  }, []);
+  }, [loadingKey]); // 🔥 IMPORTANT PART
 
   if (!visible) return null;
 
@@ -43,9 +42,7 @@ export default function TopLoader() {
         className="h-full transition-all duration-300 ease-out"
         style={{
           width: `${progress}%`,
-          background:
-            'linear-gradient(to right, transparent, #a855f7, rgba(200,162,255,0.5), transparent)',
-          boxShadow: '0 0 10px rgba(168,85,247,0.6)',
+          background: 'linear-gradient(to right, transparent, #a855f7, rgba(200,162,255,0.5), transparent)',
         }}
       />
     </div>

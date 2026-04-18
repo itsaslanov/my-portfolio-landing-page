@@ -3,6 +3,7 @@ import "./globals.css";
 import TopLoader from "./components/TopLoader";
 import { LanguageProvider } from "./context/LanguageContext";
 import LanguageToggle from "./components/LanguageToggle";
+import { LoaderProvider } from '@/app/context/LoaderContext';
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
@@ -18,14 +19,16 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
+      <body 
         className={`${openSans.variable} antialiased container mx-auto sm:w-[712px] px-6 sm:px-0`}
       >
+        <LoaderProvider>
         <LanguageProvider>
           <TopLoader /> 
           <LanguageToggle />
           {children}
         </LanguageProvider>
+        </LoaderProvider>
       </body>
     </html>
   );

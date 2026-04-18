@@ -1,9 +1,20 @@
 'use client';
 
 import { useLanguage } from '@/app/context/LanguageContext';
+import { useLoader } from '@/app/context/LoaderContext';
 
 export default function LanguageToggle() {
-  const { locale, setLanguage } = useLanguage(); 
+
+  const { locale, setLanguage } = useLanguage();
+  const { startLoading } = useLoader();
+
+  const handleChange = (lang) => {
+    if (lang === locale) return;
+
+    startLoading();
+    setLanguage(lang);
+  };
+
 
   return (
     <div
@@ -22,7 +33,7 @@ export default function LanguageToggle() {
     >
       {/* EN */}
       <button
-        onClick={() => setLanguage('en')}
+        onClick={() => handleChange('en')}
         style={{
           padding: '6px 10px',
           borderRadius: 999,
@@ -40,7 +51,7 @@ export default function LanguageToggle() {
 
       {/* KO */}
       <button
-        onClick={() => setLanguage('ko')}
+        onClick={() => handleChange('ko')}
         style={{
           padding: '6px 10px',
           borderRadius: 999,
@@ -58,3 +69,4 @@ export default function LanguageToggle() {
     </div>
   );
 }
+
