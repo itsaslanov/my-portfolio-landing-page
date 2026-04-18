@@ -49,3 +49,9 @@ body .tech__color {
   border-radius: 5px;
   font-size: 12px;
 }
+
+.special-background-given {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2.5px);
+  z-index: 10000;
+}

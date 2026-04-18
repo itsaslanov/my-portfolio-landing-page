@@ -27,7 +27,7 @@ export default function LanguageToggle() {
         padding: 4,
         borderRadius: 999,
         background: 'rgba(0,0,0,0.4)',
-        backdropFilter: 'blur(8px)',
+        backdropFilter: 'blur(2.5px)',
         zIndex: 1
       }}
     >

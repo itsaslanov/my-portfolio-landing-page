@@ -11,9 +11,9 @@ export function ExperienceComponent() {
   const [height, setHeight] = useState(0);
 
   const { locale } = useLanguage();
-  const { experience: items } = getData(locale); // ✅ HERE
+  const { experience: items } = getData(locale); 
 
-  // ⬇️ keep this (for animation height)
+  // ⬇ keep this (for animation height)
   useEffect(() => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
@@ -41,12 +41,12 @@ export function ExperienceComponent() {
           >
             <div className="sticky z-40 flex flex-col items-center self-start max-w-xs md:flex-row top-40 lg:max-w-sm md:w-full">
               <div className="absolute flex items-center justify-center w-5 h-5 rounded-full -top-[0px] -left-[6px] bg-midnight">
-                <div className="w-[12px] h-[12px] border rounded-full bg-neutral-800 " />
+                <div className="w-[12px] h-[12px] border rounded-full special-background-given" />
               </div>
 
               <div className="flex-col hidden gap-1 text-xl font-bold md:flex md:pl-10 md:text-4xl">
                 <span className="text-xl text-white font-semibold">
-                  {formatDateRange(item.periodStart, item.periodEnd)}
+                  {formatDateRange(item.periodStart, item.periodEnd, locale)}
                 </span>
                 <span className="text-xl font-semibold">{item.title}</span>
                 <span className="text-base font-normal uppercase">
@@ -58,7 +58,7 @@ export function ExperienceComponent() {
             <div className="relative w-full pl-8 md:pl-4">
               <div className="block mb-4 font-bold text-left md:hidden ">
                 <span className="text-base text-white font-semibold">
-                  {formatDateRange(item.periodStart, item.periodEnd)}
+                  {formatDateRange(item.periodStart, item.periodEnd, locale)}
                 </span>
                 <br />
                 <span className="text-base font-semibold">{item.title}</span>

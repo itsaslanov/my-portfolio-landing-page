@@ -6,9 +6,13 @@ import { getData } from '@/app/utils/getData';
 import WorkDetails from "./WorkDetails";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+
+
 export default function WorkComponent() {
 
+
   const { locale } = useLanguage();
+  
   const { work } = getData(locale); // ✅ DATA HERE
 
   const [selectedWork, setSelectedWork] = useState(null);
