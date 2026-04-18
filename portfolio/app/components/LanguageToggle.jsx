@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/app/context/LanguageContext';
 import { useLoader } from '@/app/context/LoaderContext';
+import { motion } from 'framer-motion';
 
 export default function LanguageToggle() {
 
@@ -15,6 +16,16 @@ export default function LanguageToggle() {
     setLanguage(lang);
   };
 
+  const buttonStyle = (active) => ({
+    padding: '6px 10px',
+    borderRadius: 999,
+    fontSize: 12,
+    fontWeight: 600,
+    border: 'none',
+    cursor: 'pointer',
+    background: active ? '#fff' : 'transparent',
+    color: active ? '#000' : '#aaa',
+  });
 
   return (
     <div
@@ -31,43 +42,26 @@ export default function LanguageToggle() {
         zIndex: 1
       }}
     >
-      {/* KO */}
-      <button
-        onClick={() => handleChange('ko')}
-        style={{
-          padding: '6px 10px',
-          borderRadius: 999,
-          fontSize: 12,
-          fontWeight: '600',
-          border: 'none',
-          cursor: 'pointer',
-          background: locale === 'ko' ? '#fff' : 'transparent',
-          color: locale === 'ko' ? '#000' : '#aaa',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        Korean
-      </button>
-      {/* EN */}
-      <button
-        onClick={() => handleChange('en')}
-        style={{
-          padding: '6px 10px',
-          borderRadius: 999,
-          fontSize: 12,
-          fontWeight: '600',
-          border: 'none',
-          cursor: 'pointer',
-          background: locale === 'en' ? '#fff' : 'transparent',
-          color: locale === 'en' ? '#000' : '#aaa',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        English
-      </button>
+      {['ko', 'en'].map((lang) => {
+        const active = locale === lang;
 
-
+        return (
+          <motion.button
+            key={lang}
+            onClick={() => handleChange(lang)}
+            whileTap={{ scale: 0.92 }}
+            whileHover={{ scale: 1.05 }}
+            animate={{
+              backgroundColor: active ? '#ffffff' : 'transparent',
+              color: active ? '#000000' : '#aaa',
+            }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            style={buttonStyle(active)}
+          >
+            {lang === 'ko' ? 'Korean' : 'English'}
+          </motion.button>
+        );
+      })}
     </div>
   );
 }
-
