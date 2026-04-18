@@ -1,42 +1,36 @@
 'use client';
 
-import { SOCIAL_API } from "@/app/utils/ClientApi";
-import { useState, useEffect } from "react";
+import { useLanguage } from '@/app/context/LanguageContext';
+import { getData } from '@/app/utils/getData';
 
 export default function Footer() {
-  const [socialNetwork, setSocialNetwork] = useState([])
-
-  useEffect(() => {
-    const fetchSocialLinks = async () => {
-      const socialNetwork = await SOCIAL_API();
-      setSocialNetwork(socialNetwork);
-    }
-
-    fetchSocialLinks();
-  }, []);
+  const { locale } = useLanguage();
+  const { social } = getData(locale);
 
   return (
     <>
-    <div className="bg-gradient-to-r from-transparent via-neutral-700 md:mb-[40px] mb-[30px] to transparent h-[1px] w-full" />
-
+      <div className="bg-gradient-to-r from-transparent via-neutral-700 md:mb-[40px] mb-[30px] to-transparent h-[1px] w-full" />
 
       <div className="social flex gap-2 justify-end md:mb-[40px] mb-[30px]">
+        
+        {/* Left side text */}
         <div className="font-semibold text-sm mr-auto">
-            Est. 2019
+          {locale === 'ko' ? '2019년부터' : 'Est. 2019'}
         </div>
 
-        {socialNetwork.map((social, _id) => (
+        {/* Social links */}
+        {social.map((item) => (
           <a
-            key={social._id}
-            href={social.link}
+            key={item._id}
+            href={item.link}
             target="_blank"
+            rel="noopener noreferrer"
             className="font-semibold text-sm hover:opacity-[0.5] transition"
           >
-            {/* Display the name of the social network */}
-            {social.name}
+            {item.name}
           </a>
         ))}
       </div>
     </>
-  )
+  );
 }

@@ -1,24 +1,19 @@
 "use client";
 import { useScroll, useTransform, motion } from "framer-motion";
 import React, { useEffect, useRef, useState } from "react";
-import { EXPERIENCE_API } from '@/app/utils/ClientApi';
+import { useLanguage } from "@/app/context/LanguageContext";
+import { getData } from "@/app/utils/getData";
 import { formatDateRange } from "../utils/formatDateRange";
 
 export function ExperienceComponent() {
   const ref = useRef(null);
   const containerRef = useRef(null);
   const [height, setHeight] = useState(0);
-  const [items, setItems] = useState([]);
 
-  useEffect(() => {
-    const getExperiences = async () => {
-      const data = await EXPERIENCE_API();
-      setItems(data);
-    };
+  const { locale } = useLanguage();
+  const { experience: items } = getData(locale); // ✅ HERE
 
-    getExperiences();
-  }, []);
-
+  // ⬇️ keep this (for animation height)
   useEffect(() => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
@@ -37,10 +32,11 @@ export function ExperienceComponent() {
   return (
     <div className="c-space section-spacing md:mb-[0px] mb-[80px]" ref={containerRef}>
       <h2 className="sm:text-lg text-base font-bold text-white">Experience</h2>
+
       <div ref={ref} className="relative md:mb-[40px] mb-[30px]">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <div
-            key={index}
+            key={item._id}
             className="flex justify-start pt-[30px] md:pt-[40px] md:gap-10"
           >
             <div className="sticky z-40 flex flex-col items-center self-start max-w-xs md:flex-row top-40 lg:max-w-sm md:w-full">
@@ -49,30 +45,38 @@ export function ExperienceComponent() {
               </div>
 
               <div className="flex-col hidden gap-1 text-xl font-bold md:flex md:pl-10 md:text-4xl">
-                <span className="text-xl text-white font-semibold">{formatDateRange(item.periodStart, item.periodEnd)}</span>
+                <span className="text-xl text-white font-semibold">
+                  {formatDateRange(item.periodStart, item.periodEnd)}
+                </span>
                 <span className="text-xl font-semibold">{item.title}</span>
-                <span className="text-base font-normal uppercase">{item.company}</span>
+                <span className="text-base font-normal uppercase">
+                  {item.company}
+                </span>
               </div>
             </div>
 
             <div className="relative w-full pl-8 md:pl-4">
               <div className="block mb-4 font-bold text-left md:hidden ">
-                <span className="text-base text-white font-semibold">{formatDateRange(item.periodStart, item.periodEnd)}</span>
+                <span className="text-base text-white font-semibold">
+                  {formatDateRange(item.periodStart, item.periodEnd)}
+                </span>
                 <br />
                 <span className="text-base font-semibold">{item.title}</span>
                 <br />
-                <span className="text-sm font-normal uppercase">{item.company}</span>
+                <span className="text-sm font-normal uppercase">
+                  {item.company}
+                </span>
               </div>
+
               <p className="mb-3 font-normal leading-relaxed ">
                 {item.description}
               </p>
             </div>
           </div>
         ))}
+
         <div
-          style={{
-            height: height + "px",
-          }}
+          style={{ height: height + "px" }}
           className="absolute md:left-[3px] left-[3px] top-0
           overflow-hidden w-[1px] bg-[linear-gradient(to_bottom,var(--tw-gradient-stops))]
           from-transparent from-[0%] via-neutral-700 to-transparent to-[99%]
@@ -83,7 +87,7 @@ export function ExperienceComponent() {
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0  w-[2px]
+            className="absolute inset-x-0 top-0 w-[2px]
             bg-gradient-to-t from-purple-500 via-lavender/50
             to-transparent from-[0%] via-[10%] rounded-full"
           />
@@ -91,6 +95,6 @@ export function ExperienceComponent() {
       </div>
     </div>
   );
-};
+}
 
 export default ExperienceComponent;

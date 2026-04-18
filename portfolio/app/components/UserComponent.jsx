@@ -1,64 +1,85 @@
 'use client';
 
-import { USER_API } from '@/app/utils/ClientApi';
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import { useLanguage } from '@/app/context/LanguageContext';
+import { getData } from '@/app/utils/getData';
 
 export default function UserComponent() {
+  const { locale } = useLanguage();
+  const { user } = getData(locale);
 
-  const [user, setUser] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
-
-  useEffect(() => {
-    const getUser = async () => {
-      const fetchedUser = await USER_API();
-      setUser(fetchedUser);
-    }
-
-    getUser();
-  }, [])
 
   const toggleReadMore = () => {
     setIsExpanded(prev => !prev);
   };
 
+  // ✅ Language-safe text shortening
   function shortText(text) {
-    if (typeof text !== 'string') return ''
-    return text.split(". Currently")[0];
+    if (typeof text !== 'string') return '';
+
+    const maxLength = 90; // you can tweak this
+
+    if (text.length <= maxLength) return text;
+
+    return text.slice(0, maxLength);
   }
 
+  // ✅ detect if text is shortened
+  const shortened = shortText(user.about);
+  const isShortened = shortened.length < user.about.length;
+
+  // ✅ reset on language change (important UX fix)
+  useEffect(() => {
+    setIsExpanded(false);
+  }, [locale]);
 
   return (
     <>
       <div className="header">
+        
         {/* User picture, NAME and JOB */}
         <div className="flex items-center gap-[16px] md:mt-[40px] mt-[30px]">
           <div className="flex items-center">
             <img className="w-[70px]" src="user.png" alt="user png" />
           </div>
+
           <div>
-            <div className="flex items-center gap-1" >
-              <span className="sm:text-lg text-base font-bold text-white">{user.fullName}</span>
+            <div className="flex items-center gap-1">
+              <span className="sm:text-lg text-base font-bold text-white">
+                {user.fullName}
+              </span>
               <img className="w-[20px]" src="verified.png" />
             </div>
+
             <p>{user.headline}</p>
           </div>
         </div>
 
-        {/* User BIO */}
+        {/* Desktop BIO */}
         <div className="user__bio md:mt-[40px] mt-[30px] hidden md:block">
-          <span className="leading-relaxed">
+          <span className="leading-[1.7]">
             {user.about}
           </span>
         </div>
 
+        {/* Mobile BIO */}
         <div className="user__bio md:mt-[40px] mt-[30px] block md:hidden">
-          <span className="leading-relaxed sm:text-[14px] text-[15px]">
-            {isExpanded ? user.about : `${shortText(user.about)}...`}
+          <span className="leading-[1.7] sm:text-[14px] text-[15px] break-words">
+            {isExpanded ? user.about : shortened}
+            {!isExpanded && isShortened && '...'}
           </span>
-          <button className='sm:text-[14px] text-[15px]' onClick={toggleReadMore} style={{ cursor: "pointer", textDecoration: "underline", border: "none", padding: "0 0px" }}>
-            {isExpanded ? "Read less" : " Read more"}
+
+          <button
+            onClick={toggleReadMore}
+            className="sm:text-[14px] text-[15px] underline ml-1"
+          >
+            {isExpanded
+              ? (locale === 'ko' ? '접기' : 'Read less')
+              : (locale === 'ko' ? '더 보기' : 'Read more')}
           </button>
         </div>
+
       </div>
     </>
   );
