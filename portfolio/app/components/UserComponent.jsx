@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from '@/app/context/LanguageContext';
 import { getData } from '@/app/utils/getData';
+import LanguageToggle from '@/app/components/LanguageToggle';
 
 export default function UserComponent() {
   const { locale } = useLanguage();
@@ -39,21 +40,31 @@ export default function UserComponent() {
       <div className="header">
         
         {/* User picture, NAME and JOB */}
-        <div className="flex items-center gap-[16px] md:mt-[40px] mt-[30px]">
-          <div className="flex items-center">
-            <img className="w-[70px]" src="user.png" alt="user png" />
-          </div>
-
-          <div>
-            <div className="flex items-center gap-1">
-              <span className="sm:text-lg text-base font-bold text-white">
-                {user.fullName}
-              </span>
-              <img className="w-[20px]" src="verified.png" />
+        <div className="grid grid-cols-1 gap-3 md:mt-[40px] mt-[30px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+          <div className="order-2 flex min-w-0 items-center gap-[16px] sm:order-1">
+            <div className="flex shrink-0 items-center">
+              <img className="w-[70px]" src="user.png" alt="user png" />
             </div>
 
-            <p>{user.headline}</p>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1">
+                <h1 className="min-w-0 sm:text-lg text-base font-bold text-white leading-tight [overflow-wrap:anywhere]">
+                  {user.fullName}
+                </h1>
+                <img
+                  className="h-auto w-[18px] shrink-0 sm:w-[20px]"
+                  src="verified.png"
+                  alt="Verified badge"
+                />
+              </div>
+
+              <p className="mt-1 break-words text-sm leading-snug sm:text-base sm:leading-normal">
+                {user.headline}
+              </p>
+            </div>
           </div>
+
+          <LanguageToggle className="order-1 justify-self-end sm:order-2 sm:mt-1" />
         </div>
 
         {/* Desktop BIO */}

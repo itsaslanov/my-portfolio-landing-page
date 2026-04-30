@@ -2,7 +2,6 @@ import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import TopLoader from "./components/TopLoader";
 import { LanguageProvider } from "./context/LanguageContext";
-import LanguageToggle from "./components/LanguageToggle";
 import { LoaderProvider } from '@/app/context/LoaderContext';
 import ClientEffects from "./components/ClientEffects";
 
@@ -27,7 +26,6 @@ export default function RootLayout({ children }) {
         <LoaderProvider>
         <LanguageProvider>
           <TopLoader /> 
-          <LanguageToggle />
             <ClientEffects />
           {children}
         </LanguageProvider>

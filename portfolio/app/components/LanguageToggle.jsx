@@ -4,7 +4,9 @@ import { useLanguage } from '@/app/context/LanguageContext';
 import { useLoader } from '@/app/context/LoaderContext';
 import { motion } from 'framer-motion';
 
-export default function LanguageToggle() {
+const inactiveBackground = 'rgba(255, 255, 255, 0)';
+
+export default function LanguageToggle({ className = '' }) {
 
   const { locale, setLanguage } = useLanguage();
   const { startLoading } = useLoader();
@@ -17,25 +19,27 @@ export default function LanguageToggle() {
   };
 
   const buttonStyle = (active) => ({
-    padding: '6px 10px',
+    padding: '5px 9px',
     borderRadius: 999,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: 600,
     border: 'none',
     cursor: 'pointer',
-    background: active ? '#fff' : 'transparent',
+    whiteSpace: 'nowrap',
+    background: active ? '#fff' : inactiveBackground,
     color: active ? '#000' : '#aaa',
   });
 
   return (
     <div
+      className={className}
       style={{
-        position: 'fixed',
-        top: 20,
-        right: 20,
         display: 'flex',
-        gap: 6,
-        padding: 4,
+        alignItems: 'center',
+        flexShrink: 0,
+        gap: 4,
+        padding: 3,
+        maxWidth: '100%',
         borderRadius: 999,
         background: 'rgba(0,0,0,0.4)',
         backdropFilter: 'blur(2.5px)',
@@ -48,17 +52,24 @@ export default function LanguageToggle() {
         return (
           <motion.button
             key={lang}
+            type="button"
+            aria-label={lang === 'ko' ? 'Korean' : 'English'}
             onClick={() => handleChange(lang)}
             whileTap={{ scale: 0.92 }}
             whileHover={{ scale: 1.05 }}
             animate={{
-              backgroundColor: active ? '#ffffff' : 'transparent',
+              backgroundColor: active ? '#ffffff' : inactiveBackground,
               color: active ? '#000000' : '#aaa',
             }}
             transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             style={buttonStyle(active)}
           >
-            {lang === 'ko' ? 'Korean' : 'English'}
+            <span className="hidden sm:inline">
+              {lang === 'ko' ? 'Korean' : 'English'}
+            </span>
+            <span className="sm:hidden">
+              {lang === 'ko' ? 'KO' : 'EN'}
+            </span>
           </motion.button>
         );
       })}
