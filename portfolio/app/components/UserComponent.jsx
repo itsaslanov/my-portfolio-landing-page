@@ -1,25 +1,47 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from "react";
-import { useLanguage } from '@/app/context/LanguageContext';
-import { usePortfolioData } from '@/app/context/PortfolioDataContext';
-import LanguageToggle from '@/app/components/LanguageToggle';
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { useLanguage } from "@/app/context/LanguageContext";
+import { usePortfolioData } from "@/app/context/PortfolioDataContext";
+import LanguageToggle from "@/app/components/LanguageToggle";
+
+const heroContainer = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.08,
+    },
+  },
+};
+
+const heroItem = {
+  hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
+  show: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 export default function UserComponent() {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
-  const { user } = data;
+  const { user, experience, work, social } = data;
 
   const [isExpanded, setIsExpanded] = useState(false);
 
   const toggleReadMore = () => {
-    setIsExpanded(prev => !prev);
+    setIsExpanded((prev) => !prev);
   };
 
   function shortText(text) {
-    if (typeof text !== 'string') return '';
+    if (typeof text !== "string") return "";
 
-    const maxLength = 90; // you can tweak this
+    const maxLength = 90;
 
     if (text.length <= maxLength) return text;
 
@@ -28,25 +50,53 @@ export default function UserComponent() {
 
   const shortened = shortText(user.about);
   const isShortened = shortened.length < user.about.length;
+  const stats = [
+    { label: locale === "ko" ? "경력" : "Experience", value: experience.length },
+    { label: locale === "ko" ? "작업" : "Projects", value: work.length },
+    { label: locale === "ko" ? "링크" : "Links", value: social.length },
+  ];
 
   useEffect(() => {
     setIsExpanded(false);
   }, [locale]);
 
   return (
-    <>
-      <div className="header">
-        
-        {/* User picture, NAME and JOB */}
-        <div className="grid grid-cols-1 gap-3 md:mt-[40px] mt-[30px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-          <div className="order-2 flex min-w-0 items-center gap-[16px] sm:order-1">
-            <div className="flex shrink-0 items-center">
-              <img className="w-[70px]" src="user.png" alt="user png" />
-            </div>
+    <motion.section
+      className="header mt-[30px] md:mt-[40px]"
+      variants={heroContainer}
+      initial="hidden"
+      animate="show"
+    >
+      <div className="relative overflow-hidden rounded-sm border border-white/[0.08] bg-black/20 p-4 backdrop-blur-sm sm:p-5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-neutral-600 to-transparent" />
+
+        <motion.div
+          className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
+          variants={heroItem}
+        >
+          <div className="order-2 flex min-w-0 items-center gap-4 sm:order-1">
+            <motion.div
+              className="relative flex shrink-0 items-center"
+              whileHover={{ scale: 1.04, rotate: -1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 18 }}
+            >
+              <div className="absolute inset-0 rounded-full border border-white/[0.08]" />
+              <img
+                className="relative w-[76px] rounded-full border border-white/[0.1] bg-black/30 p-1"
+                src="user.png"
+                alt={user.fullName}
+              />
+              <span className="absolute -right-1 bottom-1 size-3 rounded-full border border-black bg-[#2F44CE]" />
+            </motion.div>
 
             <div className="min-w-0">
-              <div className="flex min-w-0 items-center gap-1">
-                <h1 className="min-w-0 sm:text-lg text-base font-bold text-white leading-tight [overflow-wrap:anywhere]">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+                <span className="size-1.5 rounded-full bg-[#2F44CE]" />
+                Portfolio
+              </div>
+
+              <div className="flex min-w-0 items-center gap-1.5">
+                <h1 className="min-w-0 text-lg font-bold leading-tight text-white sm:text-xl [overflow-wrap:anywhere]">
                   {user.fullName}
                 </h1>
                 <img
@@ -56,40 +106,61 @@ export default function UserComponent() {
                 />
               </div>
 
-              <p className="mt-1 break-words text-sm leading-snug sm:text-base sm:leading-normal">
+              <p className="mt-1 max-w-xl break-words text-sm leading-snug text-neutral-400 sm:text-base sm:leading-normal">
                 {user.headline}
               </p>
             </div>
           </div>
 
-          <LanguageToggle className="order-1 justify-self-end sm:order-2 sm:mt-1" />
-        </div>
+          <motion.div variants={heroItem} className="order-1 justify-self-end sm:order-2">
+            <LanguageToggle className="sm:mt-1" />
+          </motion.div>
+        </motion.div>
 
-        {/* Desktop BIO */}
-        <div className="user__bio md:mt-[40px] mt-[30px] hidden md:block">
-          <span className="leading-[1.7]">
-            {user.about}
-          </span>
-        </div>
+        <motion.div
+          className="mt-5 border-t border-white/[0.06] pt-5"
+          variants={heroItem}
+        >
+          <div className="hidden md:block">
+            <span className="leading-[1.8] text-neutral-400">
+              {user.about}
+            </span>
+          </div>
 
-        {/* Mobile BIO */}
-        <div className="user__bio md:mt-[40px] mt-[30px] block md:hidden">
-          <span className="leading-[1.7] sm:text-[14px] text-[15px] break-words">
-            {isExpanded ? user.about : shortened}
-            {!isExpanded && isShortened && '...'}
-          </span>
+          <div className="block md:hidden">
+            <span className="break-words text-[15px] leading-[1.75] sm:text-[14px]">
+              {isExpanded ? user.about : shortened}
+              {!isExpanded && isShortened && "..."}
+            </span>
 
-          <button
-            onClick={toggleReadMore}
-            className="sm:text-[14px] text-[15px] underline ml-1"
-          >
-            {isExpanded
-              ? (locale === 'ko' ? '접기' : 'Read less')
-              : (locale === 'ko' ? '더 보기' : 'Read more')}
-          </button>
-        </div>
+            <button
+              onClick={toggleReadMore}
+              className="ml-1 text-[15px] font-semibold text-white underline decoration-white/20 underline-offset-4 transition-opacity duration-100 hover:opacity-60 sm:text-[14px]"
+            >
+              {isExpanded
+                ? (locale === "ko" ? "접기" : "Read less")
+                : (locale === "ko" ? "더 보기" : "Read more")}
+            </button>
+          </div>
+        </motion.div>
 
+        <motion.div
+          className="mt-5 grid grid-cols-3 overflow-hidden rounded-sm border border-white/[0.06] bg-white/[0.012]"
+          variants={heroItem}
+        >
+          {stats.map((item) => (
+            <div
+              key={item.label}
+              className="border-r border-white/[0.06] px-3 py-3 last:border-r-0 sm:px-4"
+            >
+              <div className="text-lg font-bold text-white">{item.value}</div>
+              <div className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-600">
+                {item.label}
+              </div>
+            </div>
+          ))}
+        </motion.div>
       </div>
-    </>
+    </motion.section>
   );
 }

@@ -4,6 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import {
+  BriefcaseIcon,
+  DashboardIcon,
+  ExternalLinkIcon,
+  TimelineIcon,
+} from './AdminActionIcons';
 import { adminFetch, getSupabaseForAdmin } from './adminApi';
 import {
   adminAlert,
@@ -23,6 +29,8 @@ export default function AdminShell({ title, children }) {
   const [error, setError] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
+  const adminFrameClass =
+    'relative left-1/2 w-[min(1120px,calc(100vw-48px))] -translate-x-1/2 text-neutral-300';
 
   useEffect(() => {
     let cancelled = false;
@@ -81,7 +89,7 @@ export default function AdminShell({ title, children }) {
 
   if (status === 'checking') {
     return (
-      <main className="py-10">
+      <main className={`${adminFrameClass} py-10`}>
         <div className={adminPanel}>
           <div className={adminPanelHeader}>
             <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
@@ -101,7 +109,7 @@ export default function AdminShell({ title, children }) {
 
   if (status === 'error') {
     return (
-      <main className="py-10">
+      <main className={`${adminFrameClass} py-10`}>
         <div className={adminPanel}>
           <div className={adminPanelHeader}>
             <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
@@ -119,7 +127,7 @@ export default function AdminShell({ title, children }) {
     );
   }
 
-  const navLink = (href, label) => {
+  const navLink = (href, label, Icon, EndIcon) => {
     const active = pathname === href;
 
     return (
@@ -127,11 +135,13 @@ export default function AdminShell({ title, children }) {
         href={href}
         className={
           active
-            ? 'inline-flex min-h-9 items-center justify-center rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-opacity duration-100 hover:opacity-60 active:opacity-40'
-            : 'inline-flex min-h-9 items-center justify-center rounded-full border border-white/[0.08] bg-black/30 px-4 py-2 text-sm font-bold text-neutral-400 transition-opacity duration-100 hover:opacity-60 active:opacity-40'
+            ? 'inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-opacity duration-100 hover:opacity-70 active:opacity-50'
+            : 'inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-neutral-500 transition-colors duration-100 hover:bg-white/[0.04] hover:text-neutral-200 active:text-neutral-400'
         }
       >
+        {Icon && <Icon />}
         {label}
+        {EndIcon && <EndIcon />}
       </Link>
     );
   };
@@ -197,10 +207,10 @@ export default function AdminShell({ title, children }) {
   );
 
   return (
-    <main className="py-8 text-neutral-300">
+    <main className={`${adminFrameClass} py-8`}>
       <header className="mb-6">
         <div className="mb-5">
-          <span className={adminBadge}>Content studio</span>
+          <span className={adminBadge}>Portfolio Admin Console</span>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <h1 className="min-w-0 text-2xl font-bold leading-tight text-white">
               {title}
@@ -214,13 +224,18 @@ export default function AdminShell({ title, children }) {
 
         <div className={adminDivider} />
 
-        <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-          {navLink('/admin/works', 'Works')}
-          {navLink('/admin/experiences', 'Experiences')}
+        <nav className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/[0.08] bg-black/25 p-1">
+            {navLink('/admin', 'Dashboard', DashboardIcon)}
+            {navLink('/admin/works', 'Works', BriefcaseIcon)}
+            {navLink('/admin/experiences', 'Experiences', TimelineIcon)}
+          </div>
+
           <Link
-            className="inline-flex min-h-9 items-center justify-center rounded-full border border-white/[0.08] bg-black/30 px-4 py-2 text-sm font-bold text-neutral-400 transition-opacity duration-100 hover:opacity-60 active:opacity-40"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/[0.08] bg-black/30 px-4 py-2 text-sm font-bold text-neutral-300 transition-colors duration-100 hover:border-white/[0.16] hover:bg-white/[0.04] hover:text-white active:text-neutral-400"
             href="/"
           >
+            <ExternalLinkIcon />
             View site
           </Link>
         </nav>

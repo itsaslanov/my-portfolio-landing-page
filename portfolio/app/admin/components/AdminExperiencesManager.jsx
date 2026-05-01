@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { adminFetch } from './adminApi';
-import { ClearIcon, EditIcon, PlusIcon, SaveIcon, TrashIcon } from './AdminActionIcons';
+import {
+  ClearIcon,
+  EditIcon,
+  PlusIcon,
+  SaveIcon,
+  TrashIcon,
+} from './AdminActionIcons';
 import AdminDataLoader from './AdminDataLoader';
 import {
   adminAlert,
@@ -180,18 +186,25 @@ export default function AdminExperiencesManager() {
   };
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(330px,0.85fr)] lg:items-start">
       <form
         onSubmit={handleSubmit}
         className={adminPanel}
       >
         <div className={adminPanelHeader}>
-          <h2 className="text-base font-bold text-white">
-            {editingId ? 'Edit experience' : 'New experience'}
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-neutral-400">
-            Manage timeline entries and localized descriptions.
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-white">
+                {editingId ? 'Edit experience' : 'New experience'}
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-neutral-400">
+                Manage timeline entries and localized descriptions.
+              </p>
+            </div>
+            <span className="rounded-full border border-white/[0.08] bg-black/30 px-3 py-1 text-xs font-bold text-neutral-400">
+              {editingId ? 'Editing' : 'Creating'}
+            </span>
+          </div>
         </div>
 
         <FieldRow label="Title">
