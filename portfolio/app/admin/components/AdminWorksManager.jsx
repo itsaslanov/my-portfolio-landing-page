@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { adminFetch } from './adminApi';
+import { ClearIcon, EditIcon, PlusIcon, SaveIcon, TrashIcon } from './AdminActionIcons';
+import AdminDataLoader from './AdminDataLoader';
 import {
   adminAlert,
   adminButton,
@@ -132,6 +134,10 @@ export default function AdminWorksManager() {
   useEffect(() => {
     loadWorks();
   }, []);
+
+  if (loading && works.length === 0) {
+    return <AdminDataLoader label="Loading works..." />;
+  }
 
   const resetForm = () => {
     setEditingId('');
@@ -387,21 +393,21 @@ export default function AdminWorksManager() {
         )}
 
         <div className={adminPanelFooter}>
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className={adminButton.secondary}
-            >
-              Clear
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={resetForm}
+            className={`${adminButton.secondary} mr-auto gap-2`}
+          >
+            <ClearIcon />
+            <span>Clear all</span>
+          </button>
           <button
             type="submit"
             disabled={saving || uploadingImage}
-            className={adminButton.primary}
+            className={`${adminButton.primary} gap-2`}
           >
-            {saving ? 'Saving...' : editingId ? 'Save work' : 'Create work'}
+            {editingId ? <SaveIcon /> : <PlusIcon />}
+            <span>{saving ? 'Saving...' : editingId ? 'Save work' : 'Create work'}</span>
           </button>
         </div>
       </form>
@@ -452,16 +458,18 @@ export default function AdminWorksManager() {
                     <button
                       type="button"
                       onClick={() => handleEdit(work)}
-                      className={adminButton.secondary}
+                      className={`${adminButton.secondary} gap-2`}
                     >
-                      Edit
+                      <EditIcon />
+                      <span>Edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(work)}
-                      className={adminButton.danger}
+                      className={`${adminButton.danger} gap-2`}
                     >
-                      Delete
+                      <TrashIcon />
+                      <span>Delete</span>
                     </button>
                   </div>
                 </div>

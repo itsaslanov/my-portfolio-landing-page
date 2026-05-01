@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { adminFetch } from './adminApi';
+import { ClearIcon, EditIcon, PlusIcon, SaveIcon, TrashIcon } from './AdminActionIcons';
+import AdminDataLoader from './AdminDataLoader';
 import {
   adminAlert,
   adminButton,
@@ -112,6 +114,10 @@ export default function AdminExperiencesManager() {
   useEffect(() => {
     loadExperiences();
   }, []);
+
+  if (loading && experiences.length === 0) {
+    return <AdminDataLoader label="Loading experiences..." />;
+  }
 
   const resetForm = () => {
     setEditingId('');
@@ -286,21 +292,23 @@ export default function AdminExperiencesManager() {
         )}
 
         <div className={adminPanelFooter}>
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className={adminButton.secondary}
-            >
-              Clear
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={resetForm}
+            className={`${adminButton.secondary} mr-auto gap-2`}
+          >
+            <ClearIcon />
+            <span>Clear all</span>
+          </button>
           <button
             type="submit"
             disabled={saving}
-            className={adminButton.primary}
+            className={`${adminButton.primary} gap-2`}
           >
-            {saving ? 'Saving...' : editingId ? 'Save experience' : 'Create experience'}
+            {editingId ? <SaveIcon /> : <PlusIcon />}
+            <span>
+              {saving ? 'Saving...' : editingId ? 'Save experience' : 'Create experience'}
+            </span>
           </button>
         </div>
       </form>
@@ -344,16 +352,18 @@ export default function AdminExperiencesManager() {
                     <button
                       type="button"
                       onClick={() => handleEdit(experience)}
-                      className={adminButton.secondary}
+                      className={`${adminButton.secondary} gap-2`}
                     >
-                      Edit
+                      <EditIcon />
+                      <span>Edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(experience)}
-                      className={adminButton.danger}
+                      className={`${adminButton.danger} gap-2`}
                     >
-                      Delete
+                      <TrashIcon />
+                      <span>Delete</span>
                     </button>
                   </div>
                 </div>
