@@ -29,6 +29,25 @@ const emptyWork = {
   isPublished: true,
 };
 
+const ACCEPTED_IMAGE_TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif';
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+function getImagePreviewSource(value) {
+  if (!value) return '';
+
+  if (
+    value.startsWith('http://') ||
+    value.startsWith('https://') ||
+    value.startsWith('//') ||
+    value.startsWith('data:') ||
+    value.startsWith('blob:')
+  ) {
+    return value;
+  }
+
+  return value.startsWith('/') ? value : `/${value}`;
+}
+
 function workToForm(work) {
   return {
     id: work.id,
@@ -85,6 +104,7 @@ export default function AdminWorksManager() {
   const [editingId, setEditingId] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -123,6 +143,45 @@ export default function AdminWorksManager() {
     setForm(workToForm(work));
     setMessage('');
     setError('');
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file) return;
+
+    setMessage('');
+    setError('');
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please choose an image file.');
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError('Image must be 5 MB or smaller.');
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      const uploadForm = new FormData();
+      uploadForm.append('file', file);
+
+      const payload = await adminFetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: uploadForm,
+      });
+
+      updateForm('projectImage', payload.url);
+      setMessage('Image uploaded. Save the work to store it.');
+    } catch (uploadError) {
+      setError(uploadError.message);
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -237,14 +296,54 @@ export default function AdminWorksManager() {
 
         <FieldRow
           label="Image"
-          hint="Use a file in /public, such as ui.png, or paste a full image URL."
+          hint="Upload an image to Database Storage, or keep using a public filename/URL."
         >
-          <input
-            className={adminInput}
-            value={form.projectImage}
-            onChange={(event) => updateForm('projectImage', event.target.value)}
-            placeholder="ui.png"
-          />
+          <div className="grid gap-3">
+            <input
+              className={adminInput}
+              value={form.projectImage}
+              onChange={(event) => updateForm('projectImage', event.target.value)}
+              placeholder="ui.png or https://"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                className={`${adminButton.secondary} ${
+                  uploadingImage ? 'pointer-events-none opacity-50' : ''
+                }`}
+              >
+                {uploadingImage ? 'Uploading...' : 'Upload image'}
+                <input
+                  className="sr-only"
+                  type="file"
+                  accept={ACCEPTED_IMAGE_TYPES}
+                  disabled={uploadingImage}
+                  onChange={handleImageUpload}
+                />
+              </label>
+
+              {form.projectImage && (
+                <button
+                  type="button"
+                  disabled={uploadingImage}
+                  onClick={() => updateForm('projectImage', '')}
+                  className={adminButton.ghost}
+                >
+                  Remove image
+                </button>
+              )}
+            </div>
+
+            {form.projectImage && (
+              <div className="overflow-hidden rounded-sm border border-white/[0.08] bg-black/30">
+                <img
+                  className="aspect-[16/10] w-full object-cover"
+                  src={getImagePreviewSource(form.projectImage)}
+                  alt="Project preview"
+                />
+              </div>
+            )}
+          </div>
         </FieldRow>
 
         <FieldRow label="Preview URL">
@@ -299,7 +398,7 @@ export default function AdminWorksManager() {
           )}
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingImage}
             className={adminButton.primary}
           >
             {saving ? 'Saving...' : editingId ? 'Save work' : 'Create work'}
@@ -328,16 +427,25 @@ export default function AdminWorksManager() {
                 className="border-b border-white/[0.06] px-4 py-4 transition last:border-b-0 hover:bg-white/[0.025] sm:px-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-white">
-                      {work.translations?.en?.projectName || work.id}
-                    </h3>
-                    <p className="mt-1 text-sm text-neutral-400">
-                      {work.usedTech || 'No tech stack'}
-                    </p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {work.isPublished ? 'Published' : 'Draft'} / order {work.sortOrder}
-                    </p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    {work.projectImage && (
+                      <img
+                        className="h-14 w-20 shrink-0 rounded-sm border border-white/[0.08] object-cover"
+                        src={getImagePreviewSource(work.projectImage)}
+                        alt=""
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-white">
+                        {work.translations?.en?.projectName || work.id}
+                      </h3>
+                      <p className="mt-1 text-sm text-neutral-400">
+                        {work.usedTech || 'No tech stack'}
+                      </p>
+                      <p className="mt-1 text-xs text-neutral-500">
+                        {work.isPublished ? 'Published' : 'Draft'} / order {work.sortOrder}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex gap-2">
