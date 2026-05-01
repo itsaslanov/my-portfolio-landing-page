@@ -3,25 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.12.0",
-    "axios": "^1.15.2",
-    "motion": "^12.23.12",
-    "next": "^16.1.6",
+    "@supabase/supabase-js": "^2.105.1",
+    "framer-motion": "^12.23.12",
+    "next": "^16.2.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-top-loading-bar": "^3.0.2"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",
-    "eslint-config-next": "15.4.5",
+    "eslint-config-next": "^16.2.4",
     "tailwindcss": "^4"
+  },
+  "overrides": {
+    "postcss": "^8.5.13"
   }
 }

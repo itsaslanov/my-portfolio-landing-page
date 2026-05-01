@@ -1,7 +1,6 @@
 'use client';
 
 import { useLanguage } from '@/app/context/LanguageContext';
-import { useLoader } from '@/app/context/LoaderContext';
 import { motion } from 'framer-motion';
 
 const inactiveBackground = 'rgba(255, 255, 255, 0)';
@@ -9,12 +8,10 @@ const inactiveBackground = 'rgba(255, 255, 255, 0)';
 export default function LanguageToggle({ className = '' }) {
 
   const { locale, setLanguage } = useLanguage();
-  const { startLoading } = useLoader();
 
   const handleChange = (lang) => {
     if (lang === locale) return;
 
-    startLoading();
     setLanguage(lang);
   };
 

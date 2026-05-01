@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from '@/app/context/LanguageContext';
-import { getData } from '@/app/utils/getData';
+import { usePortfolioData } from '@/app/context/PortfolioDataContext';
 import WorkDetails from "./WorkDetails";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
@@ -12,8 +12,8 @@ export default function WorkComponent() {
 
 
   const { locale } = useLanguage();
-  
-  const { work } = getData(locale); // ✅ DATA HERE
+  const { data } = usePortfolioData();
+  const { work } = data;
 
   const [selectedWork, setSelectedWork] = useState(null);
   const [preview, setPreview] = useState(null);

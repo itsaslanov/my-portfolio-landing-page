@@ -27,7 +27,7 @@ export default function WorkDetails({
           onClick={closeModal}
           className="absolute p-2 rounded-sm top-5 right-5 bg-midnight hover:bg-gray-500"
         >
-          <img src="close.svg" className="w-6 h-6" />
+          <img src="close.svg" className="w-6 h-6" alt="Close" />
         </button>
 
         {/* Image */}
@@ -54,7 +54,7 @@ export default function WorkDetails({
               className="text-sm text-neutral-300 inline-flex items-center gap-[5px] cursor-pointer transition-opacity duration-100 hover:opacity-50"
             >
               {locale === 'ko' ? '프로젝트 보기' : 'View Project'}
-              <img src="arrow-up.svg" className="size-4" />
+              <img src="arrow-up.svg" className="size-4" alt="" />
             </a>
           </div>
 

@@ -2,7 +2,7 @@
 import { useScroll, useTransform, motion } from "framer-motion";
 import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
-import { getData } from "@/app/utils/getData";
+import { usePortfolioData } from "@/app/context/PortfolioDataContext";
 import { formatDateRange } from "../utils/formatDateRange";
 
 export function ExperienceComponent() {
@@ -11,9 +11,9 @@ export function ExperienceComponent() {
   const [height, setHeight] = useState(0);
 
   const { locale } = useLanguage();
-  const { experience: items } = getData(locale); 
+  const { data } = usePortfolioData();
+  const { experience: items } = data;
 
-  // ⬇ keep this (for animation height)
   useEffect(() => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();

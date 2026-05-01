@@ -22,7 +22,6 @@ export function LanguageProvider({ children }) {
     setLocale((prev) => (prev === 'ko' ? 'en' : 'ko'));
   };
 
-  // ✅ ADD THIS
   const setLanguage = (lang) => {
     setLocale(lang);
   };

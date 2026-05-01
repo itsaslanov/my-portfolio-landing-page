@@ -1,11 +1,12 @@
 'use client';
 
 import { useLanguage } from '@/app/context/LanguageContext';
-import { getData } from '@/app/utils/getData';
+import { usePortfolioData } from '@/app/context/PortfolioDataContext';
 
 export default function Footer() {
   const { locale } = useLanguage();
-  const { social } = getData(locale);
+  const { data } = usePortfolioData();
+  const { social } = data;
 
   return (
     <>

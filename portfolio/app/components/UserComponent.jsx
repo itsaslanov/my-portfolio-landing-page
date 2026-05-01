@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { useLanguage } from '@/app/context/LanguageContext';
-import { getData } from '@/app/utils/getData';
+import { usePortfolioData } from '@/app/context/PortfolioDataContext';
 import LanguageToggle from '@/app/components/LanguageToggle';
 
 export default function UserComponent() {
   const { locale } = useLanguage();
-  const { user } = getData(locale);
+  const { data } = usePortfolioData();
+  const { user } = data;
 
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -15,7 +16,6 @@ export default function UserComponent() {
     setIsExpanded(prev => !prev);
   };
 
-  // ✅ Language-safe text shortening
   function shortText(text) {
     if (typeof text !== 'string') return '';
 
@@ -26,11 +26,9 @@ export default function UserComponent() {
     return text.slice(0, maxLength);
   }
 
-  // ✅ detect if text is shortened
   const shortened = shortText(user.about);
   const isShortened = shortened.length < user.about.length;
 
-  // ✅ reset on language change (important UX fix)
   useEffect(() => {
     setIsExpanded(false);
   }, [locale]);

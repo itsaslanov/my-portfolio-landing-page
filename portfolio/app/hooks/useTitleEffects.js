@@ -4,8 +4,6 @@ import { useEffect } from "react";
 
 export function useTitleEffects(title) {
   useEffect(() => {
-    let text = title + " ";
-
     const handleBlur = () => {
       document.title = "See you soon!";
     };
@@ -18,7 +16,6 @@ export function useTitleEffects(title) {
     window.addEventListener("focus", handleFocus);
 
     return () => {
-      clearInterval(interval);
       window.removeEventListener("blur", handleBlur);
       window.removeEventListener("focus", handleFocus);
     };

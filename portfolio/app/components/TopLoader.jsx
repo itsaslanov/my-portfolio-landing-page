@@ -4,35 +4,36 @@ import { useEffect, useState } from 'react';
 import { useLoader } from '@/app/context/LoaderContext';
 
 export default function TopLoader() {
-  const { loadingKey } = useLoader();
+  const { loading, loadingKey } = useLoader();
 
   const [progress, setProgress] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    let value = 0;
+    if (!loading || loadingKey === 0) return;
+
     setVisible(true);
-    setProgress(0);
+    setProgress(8);
 
     const interval = setInterval(() => {
-      value += Math.random() * 10;
-      if (value >= 90) value = 90;
-      setProgress(value);
+      setProgress((current) => Math.min(current + Math.random() * 10, 90));
     }, 200);
-
-    const finish = () => {
-      clearInterval(interval);
-      setProgress(100);
-      setTimeout(() => setVisible(false), 400);
-    };
-
-    const timeout = setTimeout(finish, 800);
 
     return () => {
       clearInterval(interval);
+    };
+  }, [loading, loadingKey]);
+
+  useEffect(() => {
+    if (loading || !visible) return;
+
+    setProgress(100);
+    const timeout = setTimeout(() => setVisible(false), 400);
+
+    return () => {
       clearTimeout(timeout);
     };
-  }, [loadingKey]); // 
+  }, [loading, visible]);
 
   if (!visible) return null;
 

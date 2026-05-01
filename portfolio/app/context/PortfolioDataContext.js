@@ -1,0 +1,69 @@
+'use client';
+
+import { createContext, useContext, useEffect, useState } from 'react';
+import { useLanguage } from './LanguageContext';
+import { useLoader } from './LoaderContext';
+import { getEmptyPortfolioData } from '@/app/utils/portfolioSupabase';
+
+const PortfolioDataContext = createContext(null);
+
+export function PortfolioDataProvider({ children }) {
+  const { locale } = useLanguage();
+  const { finishLoading, startLoading } = useLoader();
+  const [data, setData] = useState(() => getEmptyPortfolioData());
+  const [status, setStatus] = useState('idle');
+  const [loadedLocale, setLoadedLocale] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fallback = getEmptyPortfolioData();
+
+    startLoading();
+    setStatus('loading');
+
+    fetch(`/api/public-data?locale=${locale}`, { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((payload) => {
+        if (cancelled) return;
+
+        setData(payload.data || fallback);
+        setStatus(payload.source || 'ready');
+        setLoadedLocale(locale);
+      })
+      .catch(() => {
+        if (cancelled) return;
+
+        setData(fallback);
+        setStatus('fallback');
+        setLoadedLocale(locale);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          finishLoading();
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      finishLoading();
+    };
+  }, [finishLoading, locale, startLoading]);
+
+  const dataIsReady = loadedLocale === locale && status !== 'loading';
+
+  return (
+    <PortfolioDataContext.Provider value={{ data, status }}>
+      {dataIsReady ? children : null}
+    </PortfolioDataContext.Provider>
+  );
+}
+
+export function usePortfolioData() {
+  const context = useContext(PortfolioDataContext);
+
+  if (!context) {
+    throw new Error('usePortfolioData must be used inside PortfolioDataProvider');
+  }
+
+  return context;
+}
