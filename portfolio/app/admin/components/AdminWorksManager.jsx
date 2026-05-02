@@ -15,6 +15,7 @@ import {
   adminButton,
   adminCheckbox,
   adminHint,
+  adminIconButton,
   adminInput,
   adminLabel,
   adminPanel,
@@ -245,7 +246,7 @@ export default function AdminWorksManager() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(330px,0.85fr)] lg:items-start">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(330px,0.85fr)] lg:items-start lg:gap-6">
       <form
         onSubmit={handleSubmit}
         className={adminPanel}
@@ -253,14 +254,14 @@ export default function AdminWorksManager() {
         <div className={adminPanelHeader}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-lg font-bold text-white">
                 {editingId ? 'Edit work' : 'New work'}
               </h2>
-              <p className="mt-1 text-sm leading-6 text-neutral-400">
+              <p className="mt-1 text-sm font-semibold leading-6 text-neutral-500">
                 Store English and Korean project content for the public portfolio.
               </p>
             </div>
-            <span className="rounded-full border border-white/[0.08] bg-black/30 px-3 py-1 text-xs font-bold text-neutral-400">
+            <span className="rounded-full border border-white/[0.10] bg-white/[0.045] px-3 py-1 text-xs font-bold text-neutral-400">
               {editingId ? 'Editing' : 'Creating'}
             </span>
           </div>
@@ -354,9 +355,9 @@ export default function AdminWorksManager() {
             </div>
 
             {form.projectImage && (
-              <div className="overflow-hidden rounded-sm border border-white/[0.08] bg-black/30">
+              <div className="overflow-hidden rounded-md border border-white/[0.10] bg-black/35 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
                 <img
-                  className="aspect-[16/10] w-full object-cover"
+                  className="aspect-[16/10] w-full rounded-[4px] object-cover"
                   src={getImagePreviewSource(form.projectImage)}
                   alt="Project preview"
                 />
@@ -399,7 +400,7 @@ export default function AdminWorksManager() {
         </FieldRow>
 
         {(error || message) && (
-          <div className="space-y-2 border-b border-white/[0.06] px-4 py-4 sm:px-5">
+          <div className="space-y-2 border-b border-white/[0.06] px-3.5 py-3.5 sm:px-5 sm:py-4">
             {error && <p className={adminAlert.error}>{error}</p>}
             {message && <p className={adminAlert.success}>{message}</p>}
           </div>
@@ -427,15 +428,17 @@ export default function AdminWorksManager() {
 
       <section className={adminPanel}>
         <div className={adminPanelHeader}>
-          <h2 className="text-base font-bold text-white">Works</h2>
-          <p className="mt-1 text-sm text-neutral-400">
+          <h2 className="text-lg font-bold text-white">Works</h2>
+          <p className="mt-1 text-sm font-semibold text-neutral-500">
             Edit or remove existing portfolio projects.
           </p>
         </div>
         {loading ? (
-          <p className="px-5 py-5 text-sm text-neutral-400">Loading works...</p>
+          <p className="px-4 py-5 text-sm font-semibold text-neutral-400 sm:px-5">
+            Loading works...
+          </p>
         ) : works.length === 0 ? (
-          <p className="px-5 py-5 text-sm text-neutral-400">
+          <p className="px-4 py-5 text-sm font-semibold text-neutral-400 sm:px-5">
             No works have been created yet.
           </p>
         ) : (
@@ -443,13 +446,13 @@ export default function AdminWorksManager() {
             {works.map((work) => (
               <article
                 key={work.id}
-                className="border-b border-white/[0.06] px-4 py-4 transition last:border-b-0 hover:bg-white/[0.025] sm:px-5"
+                className="border-b border-white/[0.06] px-3.5 py-3.5 transition-colors duration-150 last:border-b-0 hover:bg-white/[0.026] sm:px-5 sm:py-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
                     {work.projectImage && (
                       <img
-                        className="h-14 w-20 shrink-0 rounded-sm border border-white/[0.08] object-cover"
+                        className="h-16 w-24 shrink-0 rounded-md border border-white/[0.10] bg-black/35 object-cover p-0.5"
                         src={getImagePreviewSource(work.projectImage)}
                         alt=""
                       />
@@ -467,22 +470,24 @@ export default function AdminWorksManager() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => handleEdit(work)}
-                      className={`${adminButton.secondary} gap-2`}
+                      className={adminIconButton.secondary}
+                      aria-label="Edit work"
+                      title="Edit work"
                     >
                       <EditIcon />
-                      <span>Edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(work)}
-                      className={`${adminButton.danger} gap-2`}
+                      className={adminIconButton.danger}
+                      aria-label="Delete work"
+                      title="Delete work"
                     >
                       <TrashIcon />
-                      <span>Delete</span>
                     </button>
                   </div>
                 </div>

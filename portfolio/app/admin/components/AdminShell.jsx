@@ -30,7 +30,7 @@ export default function AdminShell({ title, children }) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const adminFrameClass =
-    'relative left-1/2 w-[min(1120px,calc(100vw-48px))] -translate-x-1/2 text-neutral-300';
+    'relative left-1/2 w-[min(1120px,calc(100vw-32px))] -translate-x-1/2 text-neutral-300 sm:w-[min(1120px,calc(100vw-48px))]';
 
   useEffect(() => {
     let cancelled = false;
@@ -89,7 +89,7 @@ export default function AdminShell({ title, children }) {
 
   if (status === 'checking') {
     return (
-      <main className={`${adminFrameClass} py-10`}>
+      <main className={`${adminFrameClass} py-6 sm:py-10`}>
         <div className={adminPanel}>
           <div className={adminPanelHeader}>
             <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
@@ -99,7 +99,7 @@ export default function AdminShell({ title, children }) {
               Checking session
             </h1>
           </div>
-          <div className="px-5 py-8 text-sm text-neutral-400">
+          <div className="px-4 py-8 text-sm text-neutral-400 sm:px-5">
             Checking admin session...
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function AdminShell({ title, children }) {
 
   if (status === 'error') {
     return (
-      <main className={`${adminFrameClass} py-10`}>
+      <main className={`${adminFrameClass} py-6 sm:py-10`}>
         <div className={adminPanel}>
           <div className={adminPanelHeader}>
             <p className="text-xs uppercase tracking-[0.18em] text-neutral-500">
@@ -119,7 +119,7 @@ export default function AdminShell({ title, children }) {
               Session error
             </h1>
           </div>
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <p className={adminAlert.error}>{error}</p>
           </div>
         </div>
@@ -135,8 +135,8 @@ export default function AdminShell({ title, children }) {
         href={href}
         className={
           active
-            ? 'inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-opacity duration-100 hover:opacity-70 active:opacity-50'
-            : 'inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-neutral-500 transition-colors duration-100 hover:bg-white/[0.04] hover:text-neutral-200 active:text-neutral-400'
+            ? 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full border border-white/80 bg-white px-3.5 py-2 text-sm font-bold text-black shadow-[0_10px_30px_rgba(255,255,255,0.08)] transition-colors duration-150 hover:bg-neutral-200 active:bg-neutral-300 sm:flex-none'
+            : 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full border border-transparent px-3.5 py-2 text-sm font-bold text-neutral-500 transition-colors duration-150 hover:border-white/[0.10] hover:bg-white/[0.045] hover:text-neutral-200 active:bg-white/[0.025] active:text-neutral-400 sm:flex-none'
         }
       >
         {Icon && <Icon />}
@@ -149,17 +149,17 @@ export default function AdminShell({ title, children }) {
   const profileMenu = (
     <div
       ref={profileMenuRef}
-      className="group relative ml-auto w-[235px] max-w-full shrink-0"
+      className="group relative ml-0 w-full max-w-full shrink-0 sm:ml-auto sm:w-[250px]"
     >
       <button
         type="button"
         onClick={() => setProfileMenuOpen((open) => !open)}
-        className="flex min-h-12 w-full items-center gap-3 rounded-full border border-white/[0.08] bg-black/30 py-1.5 pl-1.5 pr-4 text-left transition-opacity duration-100 hover:opacity-75 active:opacity-50"
+        className="flex min-h-12 w-full items-center gap-3 rounded-full border border-white/[0.10] bg-white/[0.035] py-1.5 pl-1.5 pr-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md transition-colors duration-150 hover:border-white/[0.18] hover:bg-white/[0.06] active:bg-white/[0.035]"
         aria-expanded={profileMenuOpen}
         aria-haspopup="menu"
       >
         <img
-          className="size-10 rounded-full border border-white/[0.1] bg-black/30 object-cover p-0.5"
+          className="size-10 rounded-full border border-white/[0.12] bg-black/40 object-cover p-0.5"
           src="/user.png"
           alt=""
         />
@@ -176,10 +176,10 @@ export default function AdminShell({ title, children }) {
       </button>
 
       <div
-        className={`absolute right-0 top-[calc(100%+0.5rem)] z-20 w-full rounded-sm border border-white/[0.08] bg-neutral-950/95 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.38)] backdrop-blur-md transition ${
+        className={`absolute right-0 top-[calc(100%+0.5rem)] z-20 w-full rounded-md border border-white/[0.10] bg-black/85 p-2 shadow-[0_22px_60px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl transition duration-150 ${
           profileMenuOpen
-            ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-1 opacity-0 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100'
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0'
         }`}
         role="menu"
       >
@@ -207,32 +207,32 @@ export default function AdminShell({ title, children }) {
   );
 
   return (
-    <main className={`${adminFrameClass} py-8`}>
-      <header className="mb-6">
+    <main className={`${adminFrameClass} py-6 sm:py-8`}>
+      <header className="mb-5 sm:mb-6">
         <div className="mb-5">
           <span className={adminBadge}>Portfolio Admin Console</span>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="min-w-0 text-2xl font-bold leading-tight text-white">
+            <h1 className="min-w-0 text-[1.65rem] font-bold leading-tight text-white sm:text-3xl">
               {title}
             </h1>
             {profileMenu}
           </div>
-          <p className="mt-2 max-w-xl text-[15px] leading-6 text-neutral-500 sm:mt-0">
-            Manage the Database content that powers the live portfolio.
+          <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-neutral-500 sm:mt-1 sm:text-[15px]">
+            Manage the database content that powers the live portfolio.
           </p>
         </div>
 
         <div className={adminDivider} />
 
-        <nav className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/[0.08] bg-black/25 p-1">
+        <nav className="mt-4 flex flex-col items-stretch gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid w-full grid-cols-1 gap-1 rounded-md border border-white/[0.10] bg-white/[0.025] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] backdrop-blur-md sm:flex sm:w-auto sm:flex-wrap sm:rounded-full">
             {navLink('/admin', 'Dashboard', DashboardIcon)}
             {navLink('/admin/works', 'Works', BriefcaseIcon)}
             {navLink('/admin/experiences', 'Experiences', TimelineIcon)}
           </div>
 
           <Link
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/[0.08] bg-black/30 px-4 py-2 text-sm font-bold text-neutral-300 transition-colors duration-100 hover:border-white/[0.16] hover:bg-white/[0.04] hover:text-white active:text-neutral-400"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.035] px-4 py-2 text-sm font-bold text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] backdrop-blur-md transition-colors duration-150 hover:border-white/[0.18] hover:bg-white/[0.06] hover:text-white active:bg-white/[0.035]"
             href="/"
           >
             <ExternalLinkIcon />

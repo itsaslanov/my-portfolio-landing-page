@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import AdminShell from './components/AdminShell';
-import { adminButton, adminPanel, adminPanelFooter, adminPanelHeader } from './components/adminStyles';
+import {
+  adminBadge,
+  adminButton,
+  adminPanel,
+  adminPanelFooter,
+  adminPanelHeader,
+} from './components/adminStyles';
 import { ArrowRightIcon, BriefcaseIcon, TimelineIcon } from './components/AdminActionIcons';
 
 export const metadata = {
@@ -11,26 +17,24 @@ function DashboardCard({ description, href, Icon, label }) {
   return (
     <Link
       href={href}
-      className={`${adminPanel} group transition-colors duration-100 hover:border-white/[0.14] hover:bg-white/[0.018] active:bg-white/[0.025]`}
+      className={`${adminPanel} group transition-colors duration-150 hover:border-white/[0.16] hover:bg-white/[0.05] active:bg-white/[0.035]`}
     >
-      <div className={`${adminPanelHeader} min-h-[132px]`}>
+      <div className={`${adminPanelHeader} min-h-[140px]`}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <span className="inline-flex items-center rounded-full border border-white/[0.08] bg-black/30 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">
-              Content module
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-white">{label}</h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-400">
+            <span className={adminBadge}>Content module</span>
+            <h2 className="mt-4 text-xl font-bold text-white">{label}</h2>
+            <p className="mt-2 max-w-[34rem] text-sm font-semibold leading-6 text-neutral-500">
               {description}
             </p>
           </div>
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-white/[0.08] bg-white/[0.025] text-neutral-300 transition-colors duration-100 group-hover:border-white/[0.16] group-hover:text-white">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-md border border-white/[0.10] bg-white/[0.045] text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors duration-150 group-hover:border-white/[0.18] group-hover:bg-white/[0.07] group-hover:text-white">
             <Icon className="size-5" />
           </span>
         </div>
       </div>
       <div className={adminPanelFooter}>
-        <span className={`${adminButton.secondary} gap-2 group-hover:border-white/[0.16] group-hover:text-white`}>
+        <span className={`${adminButton.secondary} gap-2`}>
           Open
           <ArrowRightIcon />
         </span>
@@ -42,7 +46,7 @@ function DashboardCard({ description, href, Icon, label }) {
 export default function AdminPage() {
   return (
     <AdminShell title="Dashboard">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <DashboardCard
           href="/admin/works"
           Icon={BriefcaseIcon}
