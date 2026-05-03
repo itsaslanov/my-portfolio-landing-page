@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, jsonError } from '@/app/utils/adminAuth';
 import { fetchAdminWorks } from '@/app/utils/portfolioSupabase';
+import { normalizeWorkCategory } from '@/app/utils/workCategories';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +60,7 @@ export async function POST(request) {
 
   const { error: workError } = await auth.supabase.from('works').insert({
     id,
+    work_category: normalizeWorkCategory(body.workCategory),
     used_tech: cleanText(body.usedTech),
     project_image: cleanText(body.projectImage),
     project_preview: cleanText(body.projectPreview),

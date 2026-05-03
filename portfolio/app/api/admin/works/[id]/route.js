@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, jsonError } from '@/app/utils/adminAuth';
+import { normalizeWorkCategory } from '@/app/utils/workCategories';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,7 @@ export async function PATCH(request, { params }) {
   const { error: workError } = await auth.supabase
     .from('works')
     .update({
+      work_category: normalizeWorkCategory(body.workCategory),
       used_tech: cleanText(body.usedTech),
       project_image: cleanText(body.projectImage),
       project_preview: cleanText(body.projectPreview),

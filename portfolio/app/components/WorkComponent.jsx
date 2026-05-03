@@ -10,6 +10,10 @@ import {
 } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
+import {
+  getWorkCategoryLabel,
+  normalizeWorkCategory,
+} from "@/app/utils/workCategories";
 import WorkDetails from "./WorkDetails";
 
 const sectionMotion = {
@@ -36,6 +40,62 @@ const rowMotion = {
   }),
 };
 
+const WORK_FILTERS = [
+  {
+    value: "all",
+    labels: {
+      en: "All",
+      ko: "\uc804\uccb4",
+    },
+  },
+  {
+    value: "design",
+    labels: {
+      en: "Design",
+      ko: "\ub514\uc790\uc778",
+    },
+  },
+  {
+    value: "development",
+    labels: {
+      en: "Development",
+      ko: "\uac1c\ubc1c",
+    },
+  },
+];
+
+function matchesWorkFilter(card, filter) {
+  const category = normalizeWorkCategory(card.workCategory);
+
+  if (filter === "design") {
+    return category === "design";
+  }
+
+  if (filter === "development") {
+    return category === "development";
+  }
+
+  return true;
+}
+
+function getCategoryBadgeClass(category) {
+  if (category === "design") {
+    return "border-rose-300/25 bg-rose-400/[0.13] text-rose-100";
+  }
+
+  return "border-[#5164ff]/25 bg-[#2F44CE]/[0.12] text-[#cdd4ff]";
+}
+
+function CategoryBadge({ category, label }) {
+  return (
+    <span
+      className={`inline-flex h-5 items-center rounded-full border px-2 text-[9px] font-bold uppercase tracking-[0.14em] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md ${getCategoryBadgeClass(category)}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 function WorkRow({
   card,
   index,
@@ -51,6 +111,8 @@ function WorkRow({
   const x = useSpring(rawX, { stiffness: 180, damping: 28 });
   const y = useSpring(rawY, { stiffness: 180, damping: 28 });
   const spotlight = useMotionTemplate`radial-gradient(360px circle at ${x}px ${y}px, rgba(47, 68, 206, 0.14), rgba(255, 255, 255, 0.03) 42%, transparent 74%)`;
+  const category = normalizeWorkCategory(card.workCategory);
+  const categoryLabel = getWorkCategoryLabel(category, locale);
   const techList = card.usedTech
     ? card.usedTech.split(",").map((tech) => tech.trim()).filter(Boolean)
     : [];
@@ -78,6 +140,8 @@ function WorkRow({
       ref={rowRef}
       custom={index}
       variants={rowMotion}
+      initial="hidden"
+      animate="show"
       className="group relative overflow-hidden border-b border-white/[0.06] last:border-b-0"
       onPointerMove={handlePointerMove}
       onMouseEnter={() => {
@@ -118,14 +182,9 @@ function WorkRow({
           <h3 className="text-[15px] font-semibold leading-6 text-white sm:text-base md:text-xl md:leading-tight">
             {card.projectName}
           </h3>
-          <motion.div
-            className="mt-2 h-px w-10 bg-gradient-to-r from-[#2F44CE] to-transparent"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.04 }}
-            style={{ transformOrigin: "left" }}
-          />
+          <div className="mt-2 flex min-h-5 items-center">
+            <CategoryBadge category={category} label={categoryLabel} />
+          </div>
 
           {card.description && (
             <p className="mt-2 max-w-[440px] text-[13px] leading-6 text-neutral-500 transition-colors duration-150 group-hover:text-neutral-400 sm:text-sm">
@@ -178,6 +237,15 @@ export default function WorkComponent() {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
   const { work } = data;
+  const filterCounts = {
+    all: work.length,
+    design: work.filter((card) => normalizeWorkCategory(card.workCategory) === "design").length,
+    development: work.filter((card) => normalizeWorkCategory(card.workCategory) === "development").length,
+  };
+  const [activeFilter, setActiveFilter] = useState("all");
+  const filteredWork = work.filter((card) =>
+    matchesWorkFilter(card, activeFilter)
+  );
 
   const [selectedWork, setSelectedWork] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -224,13 +292,51 @@ export default function WorkComponent() {
           </h2>
         </div>
         <span className="hidden rounded-full border border-white/[0.08] bg-black/25 px-3 py-1 text-xs font-bold text-neutral-500 sm:inline-flex">
-          {work.length} {locale === "ko" ? "개" : "projects"}
+          {filteredWork.length} {locale === "ko" ? "개" : "projects"}
         </span>
+      </motion.div>
+
+      <motion.div className="mb-4 flex flex-wrap gap-2" variants={sectionMotion}>
+        {WORK_FILTERS.map((filter) => {
+          const active = activeFilter === filter.value;
+
+          return (
+            <button
+              key={filter.value}
+              type="button"
+              onClick={() => {
+                setPreview(null);
+                setActiveFilter(filter.value);
+              }}
+              className={`min-h-9 rounded-full border px-3.5 py-2 text-sm font-bold transition-colors duration-150 ${
+                active
+                  ? "border-white/70 bg-white text-black shadow-[0_10px_30px_rgba(255,255,255,0.08)]"
+                  : "border-white/[0.08] bg-black/25 text-neutral-500 hover:border-white/[0.16] hover:bg-white/[0.045] hover:text-neutral-200"
+              }`}
+              aria-pressed={active}
+            >
+              <span>{filter.labels[locale] || filter.labels.en}</span>
+              <span
+                className={`ml-2 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] ${
+                  active
+                    ? "bg-black/10 text-black"
+                    : "bg-white/[0.055] text-neutral-500"
+                }`}
+              >
+                {filterCounts[filter.value] || 0}
+              </span>
+            </button>
+          );
+        })}
       </motion.div>
 
       <div className="relative overflow-hidden rounded-sm border border-white/[0.07] bg-black/15 backdrop-blur-sm">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-        {work.map((card, index) => (
+        {filteredWork.length === 0 ? (
+          <p className="px-3.5 py-5 text-sm font-semibold text-neutral-500 sm:px-5">
+            {locale === "ko" ? "\uc774 \ubdf0\uc5d0 \ud45c\uc2dc\ud560 \uc791\uc5c5\uc774 \uc544\uc9c1 \uc5c6\uc2b5\ub2c8\ub2e4." : "No posts in this view yet."}
+          </p>
+        ) : filteredWork.map((card, index) => (
           <WorkRow
             key={card._id}
             card={card}

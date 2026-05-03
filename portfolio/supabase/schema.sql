@@ -29,6 +29,7 @@ create table if not exists public.site_profile_translations (
 
 create table if not exists public.works (
   id text primary key default gen_random_uuid()::text,
+  work_category text not null default 'development' check (work_category in ('design', 'development')),
   used_tech text not null default '',
   project_image text not null default '',
   project_preview text not null default '',
@@ -37,6 +38,25 @@ create table if not exists public.works (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.works
+add column if not exists work_category text not null default 'development';
+
+alter table public.works
+alter column work_category set default 'development';
+
+alter table public.works
+drop constraint if exists works_work_category_check;
+
+update public.works
+set work_category = case
+  when work_category = 'design' then 'design'
+  else 'development'
+end;
+
+alter table public.works
+add constraint works_work_category_check
+check (work_category in ('design', 'development'));
 
 create table if not exists public.work_translations (
   work_id text not null references public.works(id) on delete cascade,
@@ -510,15 +530,16 @@ on conflict (experience_id, locale) do update set
   title = excluded.title,
   description = excluded.description;
 
-insert into public.works (id, used_tech, project_image, project_preview, sort_order, is_published)
+insert into public.works (id, work_category, used_tech, project_image, project_preview, sort_order, is_published)
 values
-  ('68982c8b25620391c1289f8c', 'Figma, AdobePhotoshop, Typography', 'ui.png', 'https://www.behance.net/gallery/244273017/UI-design-for-Azizkr', 10, true),
-  ('68982c8b25620391cb289f8c', 'Bootstrap5, Es6+, Swiperjs', 'pro-rep.png', 'https://beta-pro-tutor.netlify.app/', 20, true),
-  ('68982cd325620391cb289f8e', 'Css3, Grid, Animation, Es6+', 'glowing.png', 'https://03-glowing.netlify.app/', 30, true),
-  ('68982d0e25620391cb289f90', 'Vue3, Vuex, Firebase, TailwindCSS', 'yourTodo.png', 'https://todo-easy-app.netlify.app/', 40, true),
-  ('68982d3525620391cb289f93', 'Figma, AdobePhotoshop, Typography', 'Jelsiye-web-design.png', 'https://www.behance.net/gallery/138950111/Jelsiye-web-design-for-portfolio', 50, true),
-  ('68982d3525620391cb289f93_wave', 'Figma, Transparent, Typography', 'wave-web-design.png', 'https://www.behance.net/gallery/138689907/Wave-glassmorphism-template', 60, true)
+  ('68982c8b25620391c1289f8c', 'design', 'Figma, AdobePhotoshop, Typography', 'ui.png', 'https://www.behance.net/gallery/244273017/UI-design-for-Azizkr', 10, true),
+  ('68982c8b25620391cb289f8c', 'development', 'Bootstrap5, Es6+, Swiperjs', 'pro-rep.png', 'https://beta-pro-tutor.netlify.app/', 20, true),
+  ('68982cd325620391cb289f8e', 'development', 'Css3, Grid, Animation, Es6+', 'glowing.png', 'https://03-glowing.netlify.app/', 30, true),
+  ('68982d0e25620391cb289f90', 'development', 'Vue3, Vuex, Firebase, TailwindCSS', 'yourTodo.png', 'https://todo-easy-app.netlify.app/', 40, true),
+  ('68982d3525620391cb289f93', 'design', 'Figma, AdobePhotoshop, Typography', 'Jelsiye-web-design.png', 'https://www.behance.net/gallery/138950111/Jelsiye-web-design-for-portfolio', 50, true),
+  ('68982d3525620391cb289f93_wave', 'design', 'Figma, Transparent, Typography', 'wave-web-design.png', 'https://www.behance.net/gallery/138689907/Wave-glassmorphism-template', 60, true)
 on conflict (id) do update set
+  work_category = excluded.work_category,
   used_tech = excluded.used_tech,
   project_image = excluded.project_image,
   project_preview = excluded.project_preview,

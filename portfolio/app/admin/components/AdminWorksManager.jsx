@@ -1,6 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import {
+  WORK_CATEGORY_OPTIONS,
+  getWorkCategoryLabel,
+  normalizeWorkCategory,
+} from '@/app/utils/workCategories';
 import { adminFetch } from './adminApi';
 import {
   ClearIcon,
@@ -31,6 +36,7 @@ const emptyWork = {
   descriptionEn: '',
   projectNameKo: '',
   descriptionKo: '',
+  workCategory: 'development',
   usedTech: '',
   projectImage: '',
   projectPreview: '',
@@ -64,6 +70,7 @@ function workToForm(work) {
     descriptionEn: work.translations?.en?.description || '',
     projectNameKo: work.translations?.ko?.projectName || '',
     descriptionKo: work.translations?.ko?.description || '',
+    workCategory: normalizeWorkCategory(work.workCategory),
     usedTech: work.usedTech || '',
     projectImage: work.projectImage || '',
     projectPreview: work.projectPreview || '',
@@ -89,6 +96,7 @@ function FieldRow({ children, hint, label }) {
 function formToPayload(form) {
   return {
     id: form.id || undefined,
+    workCategory: normalizeWorkCategory(form.workCategory),
     usedTech: form.usedTech,
     projectImage: form.projectImage,
     projectPreview: form.projectPreview,
@@ -303,6 +311,38 @@ export default function AdminWorksManager() {
         </FieldRow>
 
         <FieldRow
+          label="Work type"
+          hint="This controls where the post appears in the public Work section."
+        >
+          <div className="grid gap-2 sm:grid-cols-3">
+            {WORK_CATEGORY_OPTIONS.map((option) => {
+              const active = form.workCategory === option.value;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => updateForm('workCategory', option.value)}
+                  className={`min-h-[86px] rounded-md border px-3 py-3 text-left transition-colors duration-150 ${
+                    active
+                      ? 'border-[#5164ff]/60 bg-[#2F44CE]/[0.18] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_0_22px_rgba(47,68,206,0.16)]'
+                      : 'border-white/[0.10] bg-black/25 text-neutral-400 hover:border-white/[0.18] hover:bg-white/[0.04] hover:text-neutral-200'
+                  }`}
+                  aria-pressed={active}
+                >
+                  <span className="block text-sm font-bold">
+                    {option.labels.en}
+                  </span>
+                  <span className="mt-1 block text-xs font-semibold leading-5 text-neutral-500">
+                    {option.descriptions.en}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </FieldRow>
+
+        <FieldRow
           label="Tech stack"
           hint="Separate each technology with a comma and a space."
         >
@@ -465,7 +505,9 @@ export default function AdminWorksManager() {
                         {work.usedTech || 'No tech stack'}
                       </p>
                       <p className="mt-1 text-xs text-neutral-500">
-                        {work.isPublished ? 'Published' : 'Draft'} / order {work.sortOrder}
+                        {getWorkCategoryLabel(work.workCategory)} /{' '}
+                        {work.isPublished ? 'Published' : 'Draft'} / order{' '}
+                        {work.sortOrder}
                       </p>
                     </div>
                   </div>

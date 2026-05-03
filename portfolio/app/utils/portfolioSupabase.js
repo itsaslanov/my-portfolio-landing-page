@@ -1,3 +1,5 @@
+import { normalizeWorkCategory } from './workCategories';
+
 const SUPPORTED_LOCALES = ['en', 'ko'];
 
 export function getEmptyPortfolioData() {
@@ -122,6 +124,7 @@ export async function fetchPublicPortfolioData(supabase, locale) {
 
     return {
       _id: item.id,
+      workCategory: normalizeWorkCategory(item.work_category),
       usedTech: item.used_tech || '',
       projectImage: item.project_image || '',
       projectPreview: item.project_preview || '',
@@ -203,6 +206,7 @@ export async function fetchAdminWorks(supabase) {
 
   return (worksResult.data || []).map((item) => ({
     id: item.id,
+    workCategory: normalizeWorkCategory(item.work_category),
     usedTech: item.used_tech,
     projectImage: item.project_image,
     projectPreview: item.project_preview,
