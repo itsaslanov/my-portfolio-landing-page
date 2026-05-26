@@ -13,6 +13,15 @@ const openSans = Open_Sans({
 
 export const metadata = {
   title: "aziz.kr / portfolio",
+  icons: {
+    icon: [
+      {
+        url: "/icon.png",
+        sizes: "8x8",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }) {
