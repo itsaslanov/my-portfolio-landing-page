@@ -69,6 +69,45 @@ function buildSkeletonWeeks() {
   }));
 }
 
+function getSkeletonMonthLabels(locale) {
+  const formatter = new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
+    month: "short",
+    timeZone: "UTC",
+  });
+  const monthStarts = [0, 4, 8, 13, 17, 22, 26, 31, 35, 39, 44, 48];
+
+  return monthStarts.map((index, month) => ({
+    index,
+    label: formatter.format(new Date(Date.UTC(2026, month, 1))),
+  }));
+}
+
+function LoadingLine({ className = "" }) {
+  return (
+    <span
+      className={`block animate-pulse rounded-sm bg-gradient-to-r from-white/[0.06] via-white/[0.13] to-white/[0.06] ${className}`}
+      aria-hidden="true"
+    />
+  );
+}
+
+function LoadingAchievements() {
+  return (
+    <div className="mt-4">
+      <LoadingLine className="h-3 w-24" />
+      <div className="mt-2 flex gap-2">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <span
+            key={index}
+            className="size-11 animate-pulse rounded-full border border-white/[0.1] bg-white/[0.045] shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function parseGithubUsername(link = "") {
   try {
     const url = new URL(link);
@@ -250,7 +289,9 @@ export default function GithubContributions() {
   const weeks = contributions?.weeks?.length
     ? contributions.weeks
     : buildSkeletonWeeks();
-  const monthLabels = getMonthLabels(weeks, locale);
+  const monthLabels = isLoading && !contributions
+    ? getSkeletonMonthLabels(locale)
+    : getMonthLabels(weeks, locale);
   const weekdayLabels = WEEKDAY_LABELS[locale] || WEEKDAY_LABELS.en;
   const cellSize = weeks.length > 35 ? 10 : 11;
   const cellGap = 1;
@@ -313,15 +354,23 @@ export default function GithubContributions() {
         <div className="relative z-10" ref={yearMenuRef}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-base font-bold leading-none text-white sm:text-lg">
-                {isLoading
-                  ? text.loading
-                  : totalContributionText(totalContributions, displayYear, locale, text)}
-              </p>
-              <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-600">
-                @{contributions?.username || githubUsername || "github"}
-              </p>
-              {achievements.length > 0 && (
+              {isLoading && !contributions ? (
+                <>
+                  <LoadingLine className="h-5 w-56 sm:w-64" />
+                  <LoadingLine className="mt-2 h-3 w-28" />
+                  <LoadingAchievements />
+                </>
+              ) : (
+                <>
+                  <p className="text-base font-bold leading-none text-white sm:text-lg">
+                    {totalContributionText(totalContributions, displayYear, locale, text)}
+                  </p>
+                  <p className="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-neutral-600">
+                    @{contributions?.username || githubUsername || "github"}
+                  </p>
+                </>
+              )}
+              {!isLoading && achievements.length > 0 && (
                 <div className="mt-4">
                   <p className="text-xs font-bold uppercase tracking-[0.12em] text-neutral-500">
                     {text.achievements}
@@ -351,7 +400,7 @@ export default function GithubContributions() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full border border-[#39d353]/18 bg-[#39d353]/[0.07] px-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9be9a8]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
-                <span className="size-1 rounded-full bg-[#39d353]" />
+                <span className={`size-1 rounded-full bg-[#39d353] ${isLoading ? "animate-ping" : ""}`} />
                 {hasLiveData ? statusLabel(contributions?.source, text) : text.loading}
               </span>
               <button
