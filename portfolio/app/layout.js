@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${openSans.variable} antialiased container mx-auto px-5 sm:w-[712px] sm:px-0`}
+        className={`${openSans.variable} antialiased`}
       >
         <div className="site-grid-background" aria-hidden="true" />
         <div className="relative z-10">

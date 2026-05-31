@@ -13,6 +13,7 @@ export default function HomePage() {
   return (
     <PortfolioDataProvider>
       <motion.div
+        className="mx-auto w-full max-w-[800px] px-5 sm:px-6 lg:px-0"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
