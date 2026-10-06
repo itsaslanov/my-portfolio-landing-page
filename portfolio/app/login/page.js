@@ -1,7 +1,7 @@
 import AdminLoginForm from '@/app/admin/components/AdminLoginForm';
 
 export const metadata = {
-  title: 'Login / aziz.kr',
+  title: 'Login / oaziz.cc',
 };
 
 export default function LoginPage() {

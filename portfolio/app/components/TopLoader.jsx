@@ -96,7 +96,7 @@ export default function TopLoader() {
           />
 
           <header className="relative z-10 flex items-center justify-between text-[11px] font-bold uppercase text-neutral-500">
-            <span>aziz.kr</span>
+            <span>oaziz.cc</span>
             <span>portfolio</span>
           </header>
 

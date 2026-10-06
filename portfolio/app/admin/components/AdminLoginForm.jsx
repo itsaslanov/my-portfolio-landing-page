@@ -75,7 +75,7 @@ export default function AdminLoginForm() {
                     Admin login
                   </h1>
                   <p className="mt-1 text-sm font-semibold text-neutral-500">
-                    aziz.kr control room
+                    oaziz.cc control room
                   </p>
                 </div>
               </div>

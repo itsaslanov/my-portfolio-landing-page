@@ -3,6 +3,6 @@
 import { useTitleEffects } from "@/app/hooks/useTitleEffects";
 
 export default function ClientEffects() {
-  useTitleEffects("aziz.kr / portfolio");
+  useTitleEffects("oaziz.cc / portfolio");
   return null;
 }

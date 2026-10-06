@@ -548,8 +548,8 @@ on conflict (id) do update set
 
 insert into public.work_translations (work_id, locale, project_name, description)
 values
-  ('68982c8b25620391c1289f8c', 'en', 'UI Design for Aziz.kr', 'A fully responsive personal portfolio designed to showcase my skills, projects, and contact information.'),
-  ('68982c8b25620391c1289f8c', 'ko', 'Aziz.kr UI 디자인', '개인 포트폴리오를 위해 제작한 반응형 UI 디자인으로, 기술과 프로젝트, 연락처 정보를 효과적으로 보여주는 데 초점을 맞췄습니다.'),
+  ('68982c8b25620391c1289f8c', 'en', 'UI Design for oaziz.cc', 'A fully responsive personal portfolio designed to showcase my skills, projects, and contact information.'),
+  ('68982c8b25620391c1289f8c', 'ko', 'oaziz.cc UI 디자인', '개인 포트폴리오를 위해 제작한 반응형 UI 디자인으로, 기술과 프로젝트, 연락처 정보를 효과적으로 보여주는 데 초점을 맞췄습니다.'),
   ('68982c8b25620391cb289f8c', 'en', 'Beta Pro Tutor', 'A responsive web project focused on clean UI and smooth user experience.'),
   ('68982c8b25620391cb289f8c', 'ko', 'Beta Pro Tutor', '깔끔한 UI와 부드러운 사용자 경험에 초점을 맞춘 반응형 웹 프로젝트입니다.'),
   ('68982cd325620391cb289f8e', 'en', 'Glowing Perfume', 'An interactive UI project with animations and modern layout techniques.'),

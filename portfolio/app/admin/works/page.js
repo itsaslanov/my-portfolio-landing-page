@@ -2,7 +2,7 @@ import AdminShell from '../components/AdminShell';
 import AdminWorksManager from '../components/AdminWorksManager';
 
 export const metadata = {
-  title: 'Works admin / aziz.kr',
+  title: 'Works admin / oaziz.cc',
 };
 
 export default function AdminWorksPage() {

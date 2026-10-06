@@ -2,7 +2,7 @@ import AdminShell from '../components/AdminShell';
 import AdminExperiencesManager from '../components/AdminExperiencesManager';
 
 export const metadata = {
-  title: 'Experiences admin / aziz.kr',
+  title: 'Experiences admin / oaziz.cc',
 };
 
 export default function AdminExperiencesPage() {
