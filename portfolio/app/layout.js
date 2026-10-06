@@ -12,12 +12,12 @@ const openSans = Open_Sans({
 });
 
 export const metadata = {
-  title: "oaziz.cc / portfolio",
+  title: "OAZIZ.CC / PORTFOLIO",
   icons: {
     icon: [
       {
         url: "/icon.png",
-        sizes: "8x8",
+        sizes: "4x4",
         type: "image/png",
       },
     ],
