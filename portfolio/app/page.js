@@ -20,7 +20,7 @@ export default function HomePage() {
       >
         <UserComponent />
         <Divider />
-        <GithubContributions />
+        {/* <GithubContributions /> turned off my github contributions as privacy preference */}
         <ExperienceComponent />
         <WorkComponent />
         <Footer />
