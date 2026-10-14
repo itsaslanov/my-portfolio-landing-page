@@ -36,61 +36,8 @@ body {
   font-weight: 400;
 }
 
-.site-grid-background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  background: var(--background);
-  pointer-events: none;
-}
-
-.site-grid-background::before,
-.site-grid-background::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-.site-grid-background::before {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
-  background-size: 82px 82px, 82px 82px;
-}
-
-.site-grid-background::after {
-  background:
-    radial-gradient(circle at 7% 9%, rgba(255, 255, 255, 0.035) 0 1px, transparent 2px),
-    radial-gradient(ellipse 38px 4px at 7% 9%, rgba(255, 255, 255, 0.018), transparent 70%),
-    radial-gradient(ellipse 4px 38px at 7% 9%, rgba(255, 255, 255, 0.018), transparent 70%);
-  opacity: 0.24;
-}
-
-body .tech__color {
-  color: var(--techColor);
-}
-
-
 @media only screen and (max-width: 768px) {
   body {
     font-size: 14px;
   }
-}
-
-.test__mode {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  background-color: rgba(255, 0, 0, 0.7);
-  color: white;
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-size: 12px;
-}
-
-.special-background-given {
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(2.5px);
-  z-index: 10000;
 }

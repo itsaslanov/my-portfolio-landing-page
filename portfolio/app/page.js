@@ -2,7 +2,6 @@
 
 import UserComponent from '@/app/components/UserComponent';
 import ExperienceComponent from '@/app/components/ExperienceComponent';
-import GithubContributions from '@/app/components/GithubContributions';
 import WorkComponent from '@/app/components/WorkComponent';
 import Divider from './components/Divider';
 import Footer from '@/app/components/Footer';

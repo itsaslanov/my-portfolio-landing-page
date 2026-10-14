@@ -12,6 +12,7 @@ import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
 import {
   getWorkCategoryLabel,
+  getWorkCategoryBadgeClass,
   normalizeWorkCategory,
 } from "@/app/utils/workCategories";
 import WorkDetails from "./WorkDetails";
@@ -78,18 +79,10 @@ function matchesWorkFilter(card, filter) {
   return true;
 }
 
-function getCategoryBadgeClass(category) {
-  if (category === "design") {
-    return "border-rose-300/25 bg-rose-400/[0.13] text-rose-100";
-  }
-
-  return "border-[#5164ff]/25 bg-[#2F44CE]/[0.12] text-[#cdd4ff]";
-}
-
 function CategoryBadge({ category, label }) {
   return (
     <span
-      className={`inline-flex h-5 items-center rounded-full border px-2 text-[9px] font-bold uppercase tracking-[0.14em] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md ${getCategoryBadgeClass(category)}`}
+      className={`inline-flex h-5 items-center rounded-full border px-2 text-[9px] font-bold uppercase tracking-[0.14em] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md ${getWorkCategoryBadgeClass(category)}`}
     >
       {label}
     </span>
@@ -113,9 +106,11 @@ function WorkRow({
   const spotlight = useMotionTemplate`radial-gradient(360px circle at ${x}px ${y}px, rgba(47, 68, 206, 0.14), rgba(255, 255, 255, 0.03) 42%, transparent 74%)`;
   const category = normalizeWorkCategory(card.workCategory);
   const categoryLabel = getWorkCategoryLabel(category, locale);
-  const techList = card.usedTech
+
+   const techList = card.usedTech
     ? card.usedTech.split(",").map((tech) => tech.trim()).filter(Boolean)
     : [];
+
   const rowGridClass = card.projectImage
     ? "relative z-10 grid gap-3.5 px-3.5 py-4 transition-colors duration-150 sm:gap-4 sm:px-5 sm:py-5 md:grid-cols-[104px_minmax(0,1fr)_auto] md:items-center md:py-6"
     : "relative z-10 grid gap-3.5 px-3.5 py-4 transition-colors duration-150 sm:gap-4 sm:px-5 sm:py-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:py-6";
@@ -237,6 +232,9 @@ export default function WorkComponent() {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
   const { work } = data;
+  const [selectedWork, setSelectedWork] = useState(null);
+  const [preview, setPreview] = useState(null);
+  
   const filterCounts = {
     all: work.length,
     design: work.filter((card) => normalizeWorkCategory(card.workCategory) === "design").length,
@@ -247,8 +245,9 @@ export default function WorkComponent() {
     matchesWorkFilter(card, activeFilter)
   );
 
-  const [selectedWork, setSelectedWork] = useState(null);
-  const [preview, setPreview] = useState(null);
+
+
+   const category = normalizeWorkCategory(selectedWork?.workCategory);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -285,7 +284,7 @@ export default function WorkComponent() {
               animate={{ opacity: [0.45, 1, 0.45] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
             />
-            Selected
+            {locale === "ko" ? "선택됨" : "Selected"}
           </span>
           <h2 className="mt-3 text-lg font-bold text-white sm:text-xl">
             {locale === "ko" ? "프로젝트" : "Work"}
@@ -355,6 +354,8 @@ export default function WorkComponent() {
             projectName={selectedWork.projectName}
             description={selectedWork.description}
             projectImage={selectedWork.projectImage}
+            techList={selectedWork.usedTech ? selectedWork.usedTech.split(",").map((tech) => tech.trim()).filter(Boolean) : []}
+            category={category}
             projectPreview={selectedWork.projectPreview}
             closeModal={() => setSelectedWork(null)}
           />
