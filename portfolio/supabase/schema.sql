@@ -566,7 +566,7 @@ on conflict (work_id, locale) do update set
 
 insert into public.socials (id, link, sort_order, is_published)
 values
-  ('1231231232152365346123', 'https://www.instagram.com/ase.solo', 10, true),
+  ('1231231232152365346123', 'https://www.instagram.com/oazizcc', 10, true),
   ('213643634131251546', 'https://github.com/itsaslanov', 20, true),
   ('56723452342352341212', 'https://www.linkedin.com/in/itsaslanov', 30, true)
 on conflict (id) do update set
