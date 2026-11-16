@@ -33,6 +33,11 @@ create table if not exists public.works (
   used_tech text not null default '',
   project_image text not null default '',
   project_preview text not null default '',
+  github_url text not null default '',
+  repo_private boolean not null default false,
+  year smallint check (year is null or year between 1990 and 2100),
+  status text check (status is null or status in ('live', 'in_progress', 'archived')),
+  stack jsonb not null default '[]'::jsonb check (jsonb_typeof(stack) = 'array'),
   sort_order integer not null default 0,
   is_published boolean not null default true,
   created_at timestamptz not null default now(),
@@ -63,6 +68,8 @@ create table if not exists public.work_translations (
   locale text not null check (locale in ('en', 'ko')),
   project_name text not null,
   description text not null,
+  role text not null default '',
+  sections jsonb not null default '[]'::jsonb check (jsonb_typeof(sections) = 'array'),
   primary key (work_id, locale)
 );
 
@@ -496,8 +503,8 @@ on conflict (id) do update set
 
 insert into public.site_profile_translations (profile_id, locale, full_name, headline, about)
 values
-  ('main', 'en', 'Aslanov Azizbek (Cookie)', 'Full-Stack Developer & UI/UX Designer', 'Full-Stack Developer & UI/UX Designer with hands-on experience building responsive web applications using React, Vue.js, Django, and Figma. Skilled in writing clean code, creating intuitive designs, and collaborating effectively in both remote and in-person teams. Currently studying Business Administration to connect technical solutions with real-world business impact.'),
-  ('main', 'ko', '아슬라노프 아지즈벡 (Cookie)', '풀스택 개발자 & UI/UX 디자이너', 'React, Vue.js, Django, Figma 등을 활용하여 반응형 웹 애플리케이션을 개발한 경험이 있는 풀스택 개발자이자 UI/UX 디자이너입니다. 깔끔한 코드 작성과 직관적인 디자인에 강점을 가지고 있으며, 원격 및 오프라인 환경 모두에서 원활한 협업이 가능합니다. 현재 경영학을 전공하며 기술과 비즈니스를 연결하는 역량을 함께 키워가고 있습니다.')
+  ('main', 'en', 'Aslanov Azizbek', 'Full-Stack Developer & UI/UX Designer', 'I build real-time web apps and design the interfaces for them. Currently studying Business Administration to connect product and business.'),
+  ('main', 'ko', '아슬라노프 아지즈벡', '풀스택 개발자 & UI/UX 디자이너', '실시간 웹 애플리케이션을 개발하고 그 인터페이스를 직접 디자인합니다. 현재 경영학을 공부하며 기술과 비즈니스를 연결하고 있습니다.')
 on conflict (profile_id, locale) do update set
   full_name = excluded.full_name,
   headline = excluded.headline,
@@ -532,11 +539,11 @@ on conflict (experience_id, locale) do update set
 
 insert into public.works (id, work_category, used_tech, project_image, project_preview, sort_order, is_published)
 values
-  ('68982c8b25620391c1289f8c', 'design', 'Figma, AdobePhotoshop, Typography', 'ui.png', 'https://www.behance.net/gallery/244273017/UI-design-for-Azizkr', 10, true),
+  ('68982c8b25620391c1289f8c', 'design', 'Figma, Photoshop, Typography', 'ui.png', 'https://www.behance.net/gallery/244273017/UI-design-for-Azizkr', 10, true),
   ('68982c8b25620391cb289f8c', 'development', 'Bootstrap5, Es6+, Swiperjs', 'pro-rep.png', 'https://beta-pro-tutor.netlify.app/', 20, true),
-  ('68982cd325620391cb289f8e', 'development', 'Css3, Grid, Animation, Es6+', 'glowing.png', 'https://03-glowing.netlify.app/', 30, true),
-  ('68982d0e25620391cb289f90', 'development', 'Vue3, Vuex, Firebase, TailwindCSS', 'yourTodo.png', 'https://todo-easy-app.netlify.app/', 40, true),
-  ('68982d3525620391cb289f93', 'design', 'Figma, AdobePhotoshop, Typography', 'Jelsiye-web-design.png', 'https://www.behance.net/gallery/138950111/Jelsiye-web-design-for-portfolio', 50, true),
+  ('68982cd325620391cb289f8e', 'development', 'CSS3, ES6+, Animation, Grid', 'glowing.png', 'https://03-glowing.netlify.app/', 30, true),
+  ('68982d0e25620391cb289f90', 'development', 'Vue3, Firebase, Tailwind CSS, Vuex', 'yourTodo.png', 'https://todo-easy-app.netlify.app/', 40, true),
+  ('68982d3525620391cb289f93', 'design', 'Figma, Photoshop, Typography', 'Jelsiye-web-design.png', 'https://www.behance.net/gallery/138950111/Jelsiye-web-design-for-portfolio', 50, true),
   ('68982d3525620391cb289f93_wave', 'design', 'Figma, Transparent, Typography', 'wave-web-design.png', 'https://www.behance.net/gallery/138689907/Wave-glassmorphism-template', 60, true)
 on conflict (id) do update set
   work_category = excluded.work_category,
@@ -566,7 +573,7 @@ on conflict (work_id, locale) do update set
 
 insert into public.socials (id, link, sort_order, is_published)
 values
-  ('1231231232152365346123', 'https://www.instagram.com/oazizcc', 10, true),
+  ('1231231232152365346123', 'https://www.instagram.com/29_uzs', 10, true),
   ('213643634131251546', 'https://github.com/itsaslanov', 20, true),
   ('56723452342352341212', 'https://www.linkedin.com/in/itsaslanov', 30, true)
 on conflict (id) do update set

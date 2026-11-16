@@ -1,22 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
+import { useEffect, useId, useRef } from "react";
+import { motion } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   getWorkCategoryLabel,
-  getWorkCategoryBadgeClass,
-  getWorkCategoryAccentClass,
+  getWorkCategoryDotColor,
+  normalizeWorkCategory,
 } from "@/app/utils/workCategories";
+import {
+  getWorkStatusLabel,
+  normalizeWorkStatus,
+} from "@/app/utils/workDetailsFields";
 
-// The panel opens as a card and springs out to fill the viewport. Staggering
-// the content until after the surface has mostly expanded is what sells it —
-// otherwise the text animates while the shape is still moving under it.
+// Same open/close motion as before: backdrop fades, the panel springs up from
+// a slightly smaller scale, then the content staggers in.
 const panelTransition = {
   type: "spring",
   stiffness: 230,
@@ -41,216 +39,398 @@ const itemVariants = {
   },
 };
 
-export default function WorkDetails({
-  projectName,
-  category,
-  description,
-  projectImage,
-  projectPreview,
-  closeModal,
-  techList = [],
-}) {
+const FOCUSABLE =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Display-name fixes for tags typed loosely in the admin.
+const TECH_NAME_FIXES = {
+  "next.js": "Next.js",
+  nextjs: "Next.js",
+  buymeacoffe: "Buy Me a Coffee",
+  buymeacoffee: "Buy Me a Coffee",
+  framermotion: "Framer Motion",
+  tailwindcss: "Tailwind CSS",
+  adobephotoshop: "Photoshop",
+  css3: "CSS3",
+  "es6+": "ES6+",
+};
+
+function fixTechName(name) {
+  return TECH_NAME_FIXES[name.toLowerCase().replace(/\s+/g, "")] || name;
+}
+
+function cleanTechItems(items = []) {
+  const seen = new Set();
+  return items
+    .map((item) => fixTechName(String(item).trim()))
+    .filter((item) => {
+      const key = item.toLowerCase();
+      if (!item || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+/**
+ * Role, year, status, sections, stack and GitHub URL are optional: each is
+ * hidden when a project doesn't have it. Without `stack`, the flat tag list
+ * is shown as one ungrouped row.
+ */
+function buildStackGroups(work, techList) {
+  if (Array.isArray(work.stack) && work.stack.length > 0) {
+    return work.stack
+      .map((group) => ({
+        group: group.group || "",
+        items: cleanTechItems(group.items),
+      }))
+      .filter((group) => group.items.length > 0);
+  }
+
+  const items = cleanTechItems(techList);
+  return items.length > 0 ? [{ group: "", items }] : [];
+}
+
+function TechTag({ children }) {
+  return (
+    <span className="rounded-md border border-white/[0.12] bg-white/[0.03] px-3 py-1 text-[13px] font-medium text-[#d4d4d8]">
+      {children}
+    </span>
+  );
+}
+
+function ArrowUpRightIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
+
+export default function WorkDetails({ work, techList = [], closeModal, returnFocusEl }) {
   const { locale } = useLanguage();
-  // Derived here rather than passed in as a ready-made string. This component
-  // already owns `locale` (it localises "View Project" below), so having the
-  // parent hand it an English literal was the only reason the badge never
-  // followed the language toggle.
-  const categoryLabel = getWorkCategoryLabel(category, locale);
+  const isKo = locale === "ko";
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
-  const modalRef = useRef(null);
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const opacity = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 180, damping: 28 });
-  const y = useSpring(rawY, { stiffness: 180, damping: 28 });
-  const spotlight = useMotionTemplate`radial-gradient(520px circle at ${x}px ${y}px, rgba(47, 68, 206, 0.16), rgba(255, 255, 255, 0.03) 38%, transparent 72%)`;
+  const category = normalizeWorkCategory(work.workCategory);
+  const isDesign = category === "design";
+  const sections = Array.isArray(work.sections)
+    ? work.sections.filter((section) => section?.title || section?.body)
+    : [];
+  const stackGroups = buildStackGroups(work, techList);
 
-  // Fullscreen owns the viewport, so the page behind must not scroll under it,
-  // and Escape is the expected way out of a full-bleed surface.
+  const status = normalizeWorkStatus(work.status);
+  const isLive = status === "live";
+  const metaRows = [
+    { label: isKo ? "역할" : "Role", value: work.role },
+    { label: isKo ? "연도" : "Year", value: work.year },
+    {
+      label: isKo ? "상태" : "Status",
+      value: status && (
+        <span
+          className={`inline-flex items-center gap-2 ${isLive ? "text-[#4ade80]" : ""}`}
+        >
+          {isLive && (
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#4ade80]" />
+          )}
+          {getWorkStatusLabel(status, locale)}
+        </span>
+      ),
+    },
+    {
+      label: isKo ? "코드" : "Code",
+      value: work.repoPrivate && (
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-[#a1a1aa]">
+          <LockIcon />
+          {isKo ? "비공개 저장소" : "Private repo"}
+        </span>
+      ),
+    },
+  ].filter((row) => row.value);
+
+  // Design projects link to Behance; others to the live site. Both use the
+  // project's preview URL.
+  const primaryHref = work.projectPreview;
+  const primaryLabel = isDesign
+    ? isKo ? "Behance에서 보기" : "View on Behance"
+    : isKo ? "사이트 방문" : "Visit live site";
+  // A private repo hides the GitHub button even if a URL is saved.
+  const githubHref = work.repoPrivate ? "" : work.githubUrl;
+
+  // Scroll lock, Escape to close, initial focus, and focus return on close.
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKey = (event) => {
       if (event.key === "Escape") closeModal();
     };
-
     window.addEventListener("keydown", handleKey);
 
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKey);
+      returnFocusEl?.focus({ preventScroll: true });
     };
-  }, [closeModal]);
+  }, [closeModal, returnFocusEl]);
 
-  const handlePointerMove = (event) => {
-    const rect = modalRef.current?.getBoundingClientRect();
+  // Keep Tab / Shift+Tab inside the dialog.
+  const handleTrapKeyDown = (event) => {
+    if (event.key !== "Tab") return;
 
-    if (!rect) return;
+    const focusable = Array.from(
+      dialogRef.current?.querySelectorAll(FOCUSABLE) || []
+    );
+    if (focusable.length === 0) return;
 
-    rawX.set(event.clientX - rect.left);
-    rawY.set(event.clientY - rect.top);
-    opacity.set(1);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
-  const handlePointerLeave = () => {
-    opacity.set(0);
+  const closeOnBackdrop = (event) => {
+    if (event.target === event.currentTarget) closeModal();
   };
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 overflow-hidden bg-[#07070a]"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/70 backdrop-blur-[8px]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <motion.div
-        ref={modalRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className="absolute inset-0 overflow-y-auto overscroll-contain"
-        style={{ transformOrigin: "center" }}
-        initial={{ opacity: 0, scale: 0.94, borderRadius: 28 }}
-        animate={{ opacity: 1, scale: 1, borderRadius: 0 }}
-        exit={{ opacity: 0, scale: 0.965, borderRadius: 22 }}
-        transition={panelTransition}
+      <div
+        className="flex min-h-full items-start justify-center md:px-6 md:py-12"
+        onClick={closeOnBackdrop}
       >
         <motion.div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: spotlight, opacity }}
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-        <div className="pointer-events-none absolute left-2 top-2 size-5 border-l border-t border-white/[0.14]" />
-        <div className="pointer-events-none absolute bottom-2 right-2 size-5 border-b border-r border-white/[0.14]" />
-
-        <motion.button
-          type="button"
-          onClick={closeModal}
-          aria-label={locale === "ko" ? "프로젝트 상세 닫기" : "Close project details"}
-          /* Circular glass rather than a hard-edged square: it sits over a photo,
-             and it matches the circular controls used elsewhere in the UI. The
-             glyph is inline SVG rather than close.svg so it inherits
-             currentColor — it can rest dimmed and brighten on hover, which an
-             <img> could not do. */
-          className="group fixed right-4 top-4 z-10 inline-flex size-11 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.05] backdrop-blur-md transition-colors duration-200 hover:border-white/[0.18] hover:bg-white/[0.1] sm:right-6 sm:top-6"
-          style={{
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.09), 0 6px 20px -8px rgba(0,0,0,0.6)",
-          }}
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.94 }}
-          transition={{ type: "spring", stiffness: 380, damping: 24 }}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onKeyDown={handleTrapKeyDown}
+          // overflow-clip (not hidden) rounds the hero without breaking the
+          // sticky meta panel.
+          className="relative min-h-dvh w-full overflow-clip bg-[#151515] md:min-h-0 md:max-w-[1024px] md:rounded-2xl md:border md:border-white/[0.1]"
+          style={{ transformOrigin: "center top" }}
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.965 }}
+          transition={panelTransition}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="text-white/60 transition-all duration-300 ease-out group-hover:rotate-90 group-hover:text-white"
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={closeModal}
+            aria-label={isKo ? "프로젝트 상세 닫기" : "Close project details"}
+            className="fixed right-4 top-4 z-20 inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 outline-none backdrop-blur-md transition-colors duration-150 hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 md:absolute md:right-5 md:top-5"
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </motion.button>
-
-        <motion.div
-          className="relative mx-auto flex min-h-full w-full max-w-5xl flex-col"
-          variants={contentVariants}
-          initial="hidden"
-          animate="show"
-        >
-          {projectImage && (
-            <motion.div
-              variants={itemVariants}
-              className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.08] bg-white/[0.02] sm:aspect-[21/9]"
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <motion.img
-                src={projectImage}
-                alt={projectName}
-                className="h-full w-full object-cover grayscale-[0.25]"
-                initial={{ scale: 1.04 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              />
-              {/* Scrim so the close button and badge stay legible over any image. */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07070a] via-[#07070a]/25 to-black/45" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-            </motion.div>
-          )}
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
 
-          <div className="flex flex-1 flex-col justify-center px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-7 sm:px-8 sm:pb-16 sm:pt-12">
-            <motion.div
-              variants={itemVariants}
-              className={`inline-flex w-fit items-center gap-2 self-start rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] backdrop-blur-md sm:text-xs sm:tracking-[0.16em] ${getWorkCategoryBadgeClass(category)}`}
-            >
-              <motion.span
-                className={`size-1.5 rounded-full ${getWorkCategoryAccentClass(category)}`}
-                animate={{ opacity: [0.45, 1, 0.45] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-              />
-              {categoryLabel}
-            </motion.div>
-
-            <motion.h2
-              variants={itemVariants}
-              className="mt-5 text-[26px] font-semibold leading-[1.15] tracking-tight text-white sm:text-4xl md:text-5xl md:leading-[1.08]"
-            >
-              {projectName}
-            </motion.h2>
-
-            {description && (
-              <motion.p
-                variants={itemVariants}
-                className="mt-5 max-w-2xl text-[15px] leading-7 text-neutral-400 sm:text-base sm:leading-8"
-              >
-                {description}
-              </motion.p>
-            )}
-
-            {techList.length > 0 && (
+          <motion.div variants={contentVariants} initial="hidden" animate="show">
+            {work.projectImage && (
               <motion.div
                 variants={itemVariants}
-                className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-2.5"
+                className="aspect-video max-h-[420px] w-full overflow-hidden border-b border-white/[0.08] bg-white/[0.02]"
               >
-                {techList.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-full border border-[#2F44CE]/20 bg-[#2F44CE]/10 px-3 py-1.5 text-xs font-bold text-[#7f8cff] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur sm:text-sm"
-                  >
-                    {tech}
-                  </span>
-                ))}
+                <motion.img
+                  src={work.projectImage}
+                  alt={work.projectName}
+                  className="h-full w-full object-cover"
+                  initial={{ scale: 1.04 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                />
               </motion.div>
             )}
 
-            <motion.div
-              variants={itemVariants}
-              className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10"
+            <div
+              // Right column: 40% on tablets, then a fixed 380px on desktop so a
+              // 4-tag group like "Node.js, Express, Socket.IO, Supabase" fits on
+              // one line.
+              className={`grid gap-10 px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8 md:grid-cols-[3fr_2fr] md:pb-8 lg:grid-cols-[minmax(0,1fr)_380px] ${
+                work.projectImage ? "pt-8" : "pt-20"
+              }`}
             >
-              {projectPreview && (
-                <motion.a
-                  target="_blank"
-                  href={projectPreview}
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-white/[0.08] bg-white/[0.025] px-5 py-2.5 text-sm font-bold text-neutral-200 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white sm:text-[15px]"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 280, damping: 22 }}
+              {/* Left: story */}
+              <div className="min-w-0">
+                {/* Same eyebrow as the project list rows. */}
+                <motion.p
+                  variants={itemVariants}
+                  className="type-eyebrow flex items-center gap-2 text-[12px] tracking-[0.12em]"
                 >
-                  {locale === "ko" ? "프로젝트 보기" : "View Project"}
-                  <img src="arrow-up.svg" className="size-4" alt="" />
-                </motion.a>
-              )}
-            </motion.div>
-          </div>
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: getWorkCategoryDotColor(category) }}
+                  />
+                  {getWorkCategoryLabel(category, locale)}
+                </motion.p>
+
+                <motion.h2
+                  id={titleId}
+                  variants={itemVariants}
+                  className="mt-3 text-[30px] font-semibold leading-[1.2] tracking-[-0.02em] text-white sm:text-[32px]"
+                >
+                  {work.projectName}
+                </motion.h2>
+
+                {work.description && (
+                  <motion.p
+                    variants={itemVariants}
+                    className="mt-3 max-w-[62ch] text-base leading-[1.85] text-[#b4b4bb]"
+                  >
+                    {work.description}
+                  </motion.p>
+                )}
+
+                {sections.length > 0 && (
+                  <motion.div variants={itemVariants} className="mt-8 space-y-9">
+                    {sections.map((section, index) => (
+                      <section key={`${section.title}-${index}`}>
+                        {section.title && (
+                          <h3 className="text-[15px] font-semibold text-white">
+                            {section.title}
+                          </h3>
+                        )}
+                        {section.body && (
+                          <p className="mt-2 max-w-[62ch] text-[15px] leading-[1.7] text-[#b4b4bb]">
+                            {section.body}
+                          </p>
+                        )}
+                      </section>
+                    ))}
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Right: meta panel */}
+              <motion.aside
+                variants={itemVariants}
+                className="border-t border-white/[0.1] pt-8 md:sticky md:top-6 md:self-start md:border-l md:border-t-0 md:pl-8 md:pt-0"
+              >
+                {metaRows.length > 0 && (
+                  <dl className="grid grid-cols-[88px_1fr] gap-x-4 gap-y-3 text-[15px]">
+                    {metaRows.map((row) => (
+                      <div key={row.label} className="contents">
+                        <dt className="text-[#8a8a8a]">{row.label}</dt>
+                        <dd className="font-normal text-white">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                {stackGroups.length > 0 && (
+                  <div className={`space-y-4 ${metaRows.length > 0 ? "mt-7" : ""}`}>
+                    {stackGroups.map((group, index) => (
+                      <div key={group.group || index}>
+                        <p className="mb-2 text-sm text-[#8a8a8a]">
+                          {group.group || (isKo ? "기술 스택" : "Tech stack")}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {group.items.map((item) => (
+                            <TechTag key={item}>{item}</TechTag>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {(primaryHref || githubHref) && (
+                  <div className="mt-8 flex gap-2">
+                    {primaryHref && (
+                      <a
+                        href={primaryHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#f0efea] px-4 text-[15px] font-medium text-[#0b0b0b] outline-none transition-colors duration-150 hover:bg-[#e4e4e7] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151515]"
+                      >
+                        {primaryLabel}
+                        <ArrowUpRightIcon />
+                      </a>
+                    )}
+                    {githubHref && (
+                      <a
+                        href={githubHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={isKo ? "GitHub에서 소스 보기" : "View source on GitHub"}
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/20 text-[#d4d4d8] outline-none transition-colors duration-150 hover:border-white/[0.24] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
+                      >
+                        <GitHubIcon />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </motion.aside>
+            </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

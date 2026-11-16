@@ -46,10 +46,21 @@ const statMotion = {
   }),
 };
 
+const CONTACT_EMAIL = "its.aslanov@gmail.com";
+
+// Link row order; anything not listed keeps its original order after these.
+const LINK_ORDER = ["github.com", "linkedin.com", "instagram.com"];
+
+function linkRank(link) {
+  const index = LINK_ORDER.findIndex((host) => String(link).includes(host));
+  return index === -1 ? LINK_ORDER.length : index;
+}
+
 export default function UserComponent() {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
-  const { user, experience, work, social } = data;
+  const { user, work, social } = data;
+  const isKo = locale === "ko";
   const cardRef = useRef(null);
   const rawSpotlightX = useMotionValue(0);
   const rawSpotlightY = useMotionValue(0);
@@ -80,11 +91,16 @@ export default function UserComponent() {
 
   const shortened = shortText(user.about);
   const isShortened = shortened.length < user.about.length;
-  const visibleLinks = social.slice(0, 3);
+  const visibleLinks = [...social]
+    .sort((a, b) => linkRank(a.link) - linkRank(b.link))
+    .slice(0, 3);
   const stats = [
-    { label: locale === "ko" ? "경력" : "Experience", value: experience.length },
-    { label: locale === "ko" ? "작업" : "Projects", value: work.length },
-    { label: locale === "ko" ? "링크" : "Links", value: social.length },
+    { label: isKo ? "경력 (년)" : "Years experience", value: "4+" },
+    {
+      label: isKo ? "프로젝트" : "Projects",
+      value: String(work.length).padStart(2, "0"),
+    },
+    { label: isKo ? "활동 지역" : "Based in", value: isKo ? "부산" : "Busan" },
   ];
 
   const handlePointerMove = (event) => {
@@ -157,22 +173,9 @@ export default function UserComponent() {
         />
 
         <motion.div
-          className="relative z-10 flex items-start justify-between gap-3 sm:gap-4"
+          className="relative z-10 flex items-start justify-end"
           variants={heroItem}
         >
-          <motion.div
-            className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-500 sm:text-[11px] sm:tracking-[0.14em]"
-            whileHover={{ x: 2 }}
-            transition={{ type: "spring", stiffness: 320, damping: 24 }}
-          >
-            <motion.span
-              className="size-1.5 rounded-full bg-[#2F44CE]"
-              animate={{ opacity: [0.45, 1, 0.45] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            />
-            Portfolio
-          </motion.div>
-
           <LanguageToggle className="mt-[-2px]" />
         </motion.div>
 
@@ -201,7 +204,13 @@ export default function UserComponent() {
                 src="user.png"
                 alt={user.fullName}
               />
-              <span className="absolute bottom-1.5 right-1.5 size-3 rounded-full border border-black bg-[#2F44CE]" />
+              {/* Availability isn't stored in the data yet, so this always shows. */}
+              <span
+                role="img"
+                aria-label={isKo ? "구직 중" : "Available for work"}
+                title={isKo ? "구직 중" : "Available for work"}
+                className="absolute bottom-1.5 right-1.5 size-3 rounded-full bg-[#22c55e] ring-2 ring-black"
+              />
             </motion.div>
           </motion.div>
 
@@ -278,8 +287,8 @@ export default function UserComponent() {
               whileHover={{ y: -2, backgroundColor: "rgba(255,255,255,0.018)" }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
             >
-              <div className="overflow-hidden text-base font-bold leading-none text-white sm:text-lg">
-                {String(item.value).padStart(2, "0")}
+              <div className="overflow-hidden text-[15px] font-bold leading-none text-white sm:text-lg">
+                {item.value}
               </div>
               <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.08em] text-neutral-600 transition-colors duration-150 group-hover/stat:text-neutral-400 sm:text-[11px] sm:tracking-[0.14em]">
                 {item.label}
@@ -288,12 +297,22 @@ export default function UserComponent() {
           ))}
         </motion.div>
 
-        {visibleLinks.length > 0 && (
-          <motion.div
-            className="relative z-10 mt-4 flex flex-wrap items-center gap-2 sm:gap-x-4"
-            variants={heroItem}
+        <motion.div
+          className="relative z-10 mt-4 flex flex-wrap items-center gap-2 sm:gap-x-4"
+          variants={heroItem}
+        >
+          {/* Full width on its own line on mobile; inline from 640px. */}
+          <motion.a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="inline-flex min-h-8 w-full items-center justify-center rounded-full bg-[#f0efea] px-3.5 py-1.5 text-xs font-medium text-[#0b0b0b] outline-none transition-colors duration-150 hover:bg-[#e4e4e7] focus-visible:ring-2 focus-visible:ring-white/50 sm:min-h-9 sm:w-auto sm:text-[13px]"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
           >
-            {visibleLinks.map((item, index) => (
+            {isKo ? "연락하기" : "Contact me"}
+          </motion.a>
+
+          {visibleLinks.map((item) => (
               <motion.a
                 key={item._id}
                 href={item.link}
@@ -305,17 +324,13 @@ export default function UserComponent() {
                 transition={{ type: "spring", stiffness: 300, damping: 24 }}
               >
                 <span className="pointer-events-none absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/[0.08] to-transparent transition-transform duration-500 group-hover/link:translate-x-[120%]" />
-                <span className="relative z-10 text-[10px] text-neutral-600 transition-colors duration-100 group-hover/link:text-[#8c97ff]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span className="relative z-10">{item.name}</span>
                 <span className="relative z-10 inline-flex size-5 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.025] transition-colors duration-100 group-hover/link:border-[#2F44CE]/40 group-hover/link:bg-[#2F44CE]/20 sm:size-6">
                   <img src="arrow-up.svg" className="size-3 sm:size-3.5" alt="" />
                 </span>
               </motion.a>
             ))}
-          </motion.div>
-        )}
+        </motion.div>
       </motion.div>
     </motion.section>
   );

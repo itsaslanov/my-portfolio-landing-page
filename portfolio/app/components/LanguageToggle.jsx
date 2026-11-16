@@ -61,12 +61,7 @@ export default function LanguageToggle({ className = '' }) {
             transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             style={buttonStyle(active)}
           >
-            <span className="hidden sm:inline">
-              {lang === 'ko' ? 'Korean' : 'English'}
-            </span>
-            <span className="sm:hidden">
-              {lang === 'ko' ? 'KO' : 'EN'}
-            </span>
+            {lang === 'ko' ? <span lang="ko">한국어</span> : 'EN'}
           </motion.button>
         );
       })}

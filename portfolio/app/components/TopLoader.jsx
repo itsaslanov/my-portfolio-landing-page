@@ -1,153 +1,169 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import { useLoader } from '@/app/context/LoaderContext';
 
-const loadingSteps = [
-  'Fetching portfolio',
-  'Preparing layout',
-  'Loading works',
-  'Ready',
-];
+// Times are measured from the start of the page load (performance.now()).
+const MIN_VISIBLE_MS = 900;
+const MAX_VISIBLE_MS = 4000;
+const HOLD_AT_100_MS = 200;
+const EXIT_MS = 500; // page fade/slide (overlay fade is 400ms, CSS)
+const REDUCED_EXIT_MS = 150;
+const TWEEN_MS = 450; // counter catch-up per progress step
+
+// Real progress: each finished step moves the counter forward.
+// "data" + "images": the hero images only exist once the portfolio data
+// has loaded, so both are tracked.
+const STEPS = ['fonts', 'load', 'data', 'images'];
+
+// cubic-bezier(.65, 0, .35, 1) is the standard ease-in-out-cubic curve.
+const easeInOutCubic = (t) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+function waitForAboveFoldImages() {
+  const pending = Array.from(document.images).filter(
+    (img) => !img.complete && img.getBoundingClientRect().top < window.innerHeight
+  );
+  return Promise.all(
+    pending.map(
+      (img) =>
+        new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        })
+    )
+  );
+}
+
+/**
+ * Drives the loading screen rendered by IntroLoader.jsx: counts 00 -> 100 as
+ * real loading steps finish, then fades the overlay out and the page in.
+ * <html data-intro>: active -> leaving -> done ("skip" = not shown).
+ */
+function startLoader(root) {
+  const counter = document.querySelector('.intro-count');
+  const fill = document.querySelector('.intro-fill');
+  const year = document.querySelector('.intro-year');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  const done = new Set();
+  const timers = [];
+  let raf = 0;
+  let stopped = false;
+  let exiting = false;
+  let shown = 0; // displayed progress, 0..1
+  let tween = { from: 0, to: 0, start: 0 };
+
+  const render = (value) => {
+    if (counter) counter.textContent = String(Math.round(value * 100)).padStart(2, '0');
+    if (fill) fill.style.transform = `scaleX(${value})`;
+  };
+
+  const finishPage = () => {
+    root.dataset.intro = 'done';
+    document.body.removeAttribute('aria-busy');
+  };
+
+  const exit = () => {
+    if (exiting || stopped) return;
+    exiting = true;
+    root.dataset.intro = 'leaving';
+    timers.push(setTimeout(finishPage, reduceMotion ? REDUCED_EXIT_MS : EXIT_MS));
+  };
+
+  // Once at 100: hold briefly, but never leave before the minimum time.
+  const scheduleExit = () => {
+    const wait = Math.max(HOLD_AT_100_MS, MIN_VISIBLE_MS - performance.now());
+    timers.push(setTimeout(exit, wait));
+  };
+
+  const tick = (now) => {
+    if (stopped) return;
+    const t = Math.min(1, (now - tween.start) / TWEEN_MS);
+    shown = tween.from + (tween.to - tween.from) * easeInOutCubic(t);
+    render(shown);
+
+    if (shown >= 1) {
+      scheduleExit();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  const setTarget = (target) => {
+    if (target <= tween.to) return; // never backwards
+    if (reduceMotion) {
+      if (target >= 1) scheduleExit();
+      return;
+    }
+    tween = { from: shown, to: target, start: performance.now() };
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  };
+
+  const markDone = (step) => {
+    if (stopped || done.has(step)) return;
+    done.add(step);
+    setTarget(done.size / STEPS.length);
+  };
+
+  document.body.setAttribute('aria-busy', 'true');
+  if (reduceMotion) render(1); // static: line filled, no counting
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() =>
+    markDone('fonts')
+  );
+
+  const onLoad = () => markDone('load');
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad, { once: true });
+
+  // Fallback: finish anyway after the maximum time.
+  timers.push(
+    setTimeout(
+      () => STEPS.forEach(markDone),
+      Math.max(0, MAX_VISIBLE_MS - performance.now())
+    )
+  );
+
+  return {
+    dataReady() {
+      markDone('data');
+      requestAnimationFrame(() => {
+        waitForAboveFoldImages().then(() => markDone('images'));
+      });
+    },
+    destroy() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      window.removeEventListener('load', onLoad);
+    },
+  };
+}
 
 export default function TopLoader() {
   const { loading, loadingKey } = useLoader();
-  const prefersReducedMotion = useReducedMotion();
-  const startedAtRef = useRef(0);
-
-  const [progress, setProgress] = useState(0);
-  const [visible, setVisible] = useState(false);
-
-  const progressLabel = Math.round(progress).toString().padStart(2, '0');
-  const stepLabel = useMemo(() => {
-    const index = Math.min(
-      loadingSteps.length - 1,
-      Math.floor((progress / 100) * loadingSteps.length)
-    );
-
-    return loadingSteps[index];
-  }, [progress]);
+  const loaderRef = useRef(null);
 
   useEffect(() => {
-    if (!loading || loadingKey === 0) return;
+    const root = document.documentElement;
+    if (root.dataset.intro !== 'active') return undefined;
 
-    startedAtRef.current = performance.now();
-    setVisible(true);
-    setProgress(4);
-
-    const interval = setInterval(() => {
-      setProgress((current) => {
-        const easing = current < 60 ? 7 : current < 86 ? 3.2 : 0.9;
-        return Math.min(current + Math.random() * easing, 94);
-      });
-    }, 150);
+    const loader = startLoader(root);
+    loaderRef.current = loader;
 
     return () => {
-      clearInterval(interval);
+      loader.destroy();
+      loaderRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    if (loadingKey > 0 && !loading) loaderRef.current?.dataReady();
   }, [loading, loadingKey]);
 
-  useEffect(() => {
-    if (loading || !visible) return;
-
-    const elapsed = performance.now() - startedAtRef.current;
-    const finishDelay = Math.max(0, 620 - elapsed);
-    const finishTimeout = setTimeout(() => {
-      setProgress(100);
-    }, finishDelay);
-    const hideTimeout = setTimeout(() => {
-      setVisible(false);
-    }, finishDelay + 420);
-
-    return () => {
-      clearTimeout(finishTimeout);
-      clearTimeout(hideTimeout);
-    };
-  }, [loading, visible]);
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          className="fixed inset-0 z-[9999] flex min-h-dvh flex-col justify-between overflow-hidden bg-black px-5 py-5 text-white sm:min-h-screen sm:px-8 sm:py-7"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            duration: prefersReducedMotion ? 0 : 0.36,
-            ease: 'easeOut',
-          }}
-          aria-live="polite"
-          aria-busy={loading}
-        >
-          <div
-            className="absolute inset-0 opacity-60"
-            style={{
-              background:
-                'linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px)',
-              backgroundSize: '76px 76px',
-            }}
-            aria-hidden="true"
-          />
-          <div
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),transparent_28%,rgba(47,68,206,0.055))]"
-            aria-hidden="true"
-          />
-
-          <header className="relative z-10 flex items-center justify-between text-[11px] font-bold uppercase text-neutral-500">
-            <span>oaziz.cc</span>
-            <span>portfolio</span>
-          </header>
-
-          <main className="relative z-10 mx-auto flex w-full max-w-[760px] flex-col items-center text-center">
-            <motion.div
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.035] px-3 py-1 text-[11px] font-bold uppercase text-neutral-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={prefersReducedMotion ? {} : { opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, ease: 'easeOut' }}
-            >
-              <span className="size-1.5 rounded-full bg-[#2F44CE]" />
-              Loading portfolio
-            </motion.div>
-
-            <div className="mt-7 overflow-hidden sm:mt-8">
-              <motion.p
-                className="text-[clamp(4.5rem,19vw,12rem)] font-bold leading-[0.8] text-white"
-                initial={prefersReducedMotion ? false : { y: '105%' }}
-                animate={prefersReducedMotion ? {} : { y: 0 }}
-                exit={prefersReducedMotion ? {} : { y: '-105%' }}
-                transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {progressLabel}
-              </motion.p>
-            </div>
-
-            <div className="mt-6 h-px w-full max-w-[620px] overflow-hidden bg-white/[0.13]">
-              <motion.div
-                className="h-full bg-gradient-to-r from-[#2F44CE] via-white to-white"
-                initial={{ width: '0%' }}
-                animate={{ width: `${progress}%` }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.22,
-                  ease: 'easeOut',
-                }}
-              />
-            </div>
-
-            <div className="mt-4 flex w-full max-w-[620px] items-center justify-between gap-4 text-[11px] font-bold uppercase text-neutral-500">
-              <span>00</span>
-              <span className="truncate text-neutral-400">{stepLabel}</span>
-              <span>100</span>
-            </div>
-          </main>
-
-          <footer className="relative z-10 flex items-end justify-between gap-4 text-[11px] font-bold uppercase text-neutral-500">
-            <span>Full-stack</span>
-            <span className="text-right">UI/UX designer</span>
-          </footer>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  return null;
 }

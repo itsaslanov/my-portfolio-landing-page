@@ -1,4 +1,9 @@
 import { normalizeWorkCategory } from './workCategories';
+import {
+  cleanSections,
+  cleanStack,
+  normalizeWorkStatus,
+} from './workDetailsFields';
 
 const SUPPORTED_LOCALES = ['en', 'ko'];
 
@@ -128,8 +133,15 @@ export async function fetchPublicPortfolioData(supabase, locale) {
       usedTech: item.used_tech || '',
       projectImage: item.project_image || '',
       projectPreview: item.project_preview || '',
+      githubUrl: item.github_url || '',
+      repoPrivate: Boolean(item.repo_private),
+      year: item.year ?? null,
+      status: normalizeWorkStatus(item.status),
+      stack: cleanStack(item.stack),
       projectName: text?.project_name || '',
       description: text?.description || '',
+      role: text?.role || '',
+      sections: cleanSections(text?.sections),
     };
   });
 
@@ -210,6 +222,11 @@ export async function fetchAdminWorks(supabase) {
     usedTech: item.used_tech,
     projectImage: item.project_image,
     projectPreview: item.project_preview,
+    githubUrl: item.github_url || '',
+    repoPrivate: Boolean(item.repo_private),
+    year: item.year ?? null,
+    status: normalizeWorkStatus(item.status),
+    stack: cleanStack(item.stack),
     sortOrder: item.sort_order,
     isPublished: item.is_published,
     translations: Object.fromEntries(
@@ -220,6 +237,8 @@ export async function fetchAdminWorks(supabase) {
           {
             projectName: text.project_name,
             description: text.description,
+            role: text.role || '',
+            sections: cleanSections(text.sections),
           },
         ])
     ),

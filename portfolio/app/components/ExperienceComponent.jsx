@@ -12,7 +12,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
 import { formatDateRange } from "../utils/formatDateRange";
-
 const headerMotion = {
   hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
   show: {
@@ -36,6 +35,20 @@ const itemMotion = {
     },
   }),
 };
+
+// company (eyebrow) → role (item-title) → date range (meta), 8px apart.
+function EntryHeading({ className, entryNumber, item, dateRange }) {
+  return (
+    <div className={`min-w-0 flex-col gap-2 text-left ${className}`}>
+      <p className="type-eyebrow">
+        <span className="mr-2 text-[#71717a]">{entryNumber}</span>
+        {item.company}
+      </p>
+      <h3 className="type-item-title">{item.title}</h3>
+      <p className="type-meta">{dateRange}</p>
+    </div>
+  );
+}
 
 function ExperienceGlassCard({ item, index, locale }) {
   const cardRef = useRef(null);
@@ -80,9 +93,9 @@ function ExperienceGlassCard({ item, index, locale }) {
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
-      className="group flex justify-start pt-7 md:gap-10 md:pt-[40px]"
+      className="group flex justify-start py-8 md:gap-6"
     >
-      <div className="sticky top-40 z-40 flex max-w-xs flex-col items-center self-start md:w-full md:flex-row lg:max-w-sm">
+      <div className="sticky top-40 z-40 flex max-w-xs flex-col items-center self-start md:w-[300px] md:max-w-none md:shrink-0 md:flex-row">
         <div className="absolute -left-[6px] top-0 flex size-5 items-center justify-center rounded-full bg-black">
           <motion.div
             className="relative size-[12px] rounded-full border border-white/20 bg-black/70 shadow-[0_0_22px_rgba(47,68,206,0.45)] backdrop-blur"
@@ -105,46 +118,27 @@ function ExperienceGlassCard({ item, index, locale }) {
           </motion.div>
         </div>
 
-        <div className="hidden min-w-0 flex-col font-bold md:flex md:pl-10">
-          <span className="mb-3 w-fit rounded-full border border-white/[0.08] bg-black/25 px-2.5 py-1 text-[11px] font-bold uppercase leading-none text-neutral-500">
-            Entry {entryNumber}
-          </span>
-          <span className="text-xl font-semibold leading-tight text-white">
-            {dateRange}
-          </span>
-          <span className="mt-1 text-xl font-semibold leading-tight text-neutral-300">
-            {item.title}
-          </span>
-          <span className="mt-2 max-w-[230px] text-sm font-bold uppercase leading-snug tracking-[0.08em] text-neutral-600">
-            {item.company}
-          </span>
-        </div>
+        <EntryHeading
+          className="hidden md:flex md:pl-10"
+          entryNumber={entryNumber}
+          item={item}
+          dateRange={dateRange}
+        />
       </div>
 
-      <div className="relative w-full pl-7 md:pl-4">
-        <div className="mb-4 block text-left font-bold md:hidden">
-          <span className="mb-2 inline-flex rounded-full border border-white/[0.08] bg-black/25 px-2.5 py-1 text-[10px] font-bold uppercase leading-none text-neutral-500">
-            Entry {entryNumber}
-          </span>
-          <br />
-          <span className="text-[15px] font-semibold leading-6 text-white">
-            {dateRange}
-          </span>
-          <br />
-          <span className="text-[15px] font-semibold leading-6 text-neutral-200">
-            {item.title}
-          </span>
-          <br />
-          <span className="text-xs font-bold uppercase tracking-[0.08em] text-neutral-500">
-            {item.company}
-          </span>
-        </div>
+      <div className="relative min-w-0 flex-1 pl-7 md:pl-0">
+        <EntryHeading
+          className="mb-4 flex md:hidden"
+          entryNumber={entryNumber}
+          item={item}
+          dateRange={dateRange}
+        />
 
         <motion.div
           ref={cardRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="relative overflow-hidden rounded-sm border border-white/[0.055] bg-black/20 p-3.5 backdrop-blur-sm transition-colors duration-150 group-hover:border-white/[0.1] group-hover:bg-white/[0.018] sm:p-4 md:p-5"
+          className="relative overflow-hidden rounded-sm border border-white/[0.055] bg-black/20 p-3.5 backdrop-blur-sm transition-colors duration-150 group-hover:border-white/[0.1] group-hover:bg-white/[0.018] p-6"
           whileHover={{ y: -3, scale: 1.006 }}
           transition={{ type: "spring", stiffness: 240, damping: 22 }}
           style={{
@@ -158,16 +152,11 @@ function ExperienceGlassCard({ item, index, locale }) {
             className="pointer-events-none absolute inset-0"
             style={{ background: spotlight, opacity }}
           />
-          <div className="pointer-events-none absolute right-4 top-4 hidden grid-cols-3 gap-2 opacity-[0.12] sm:grid">
-            {Array.from({ length: 9 }).map((_, dotIndex) => (
-              <span key={dotIndex} className="size-1 rounded-full bg-white" />
-            ))}
-          </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
           <div className="pointer-events-none absolute left-2 top-2 size-4 border-l border-t border-white/[0.12] opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
           <div className="pointer-events-none absolute bottom-2 right-2 size-4 border-b border-r border-white/[0.12] opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
 
-          <p className="relative z-10 text-sm font-normal leading-6 text-neutral-400 transition-colors duration-150 group-hover:text-neutral-300 sm:text-base sm:leading-relaxed">
+          <p className="type-body relative z-10">
             {item.description}
           </p>
 
@@ -210,19 +199,11 @@ export function ExperienceComponent() {
         viewport={{ once: true, margin: "-80px" }}
       >
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-black/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500 sm:px-3 sm:text-[11px] sm:tracking-[0.16em]">
-            <motion.span
-              className="size-1.5 rounded-full bg-[#2F44CE]"
-              animate={{ opacity: [0.45, 1, 0.45] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            />
-            Timeline
-          </span>
-          <h2 className="mt-3 text-lg font-bold text-white sm:text-xl">
+          <h2 className="type-section-title">
             {locale === "ko" ? "경력" : "Experience"}
           </h2>
         </div>
-        <span className="hidden rounded-full border border-white/[0.08] bg-black/25 px-3 py-1 text-xs font-bold text-neutral-500 sm:inline-flex">
+        <span className="hidden text-[13px] text-[#8a8a8a] tabular-nums sm:inline">
           {items.length} {locale === "ko" ? "개" : "items"}
         </span>
       </motion.div>

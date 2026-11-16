@@ -49,7 +49,9 @@ export function PortfolioDataProvider({ children }) {
     };
   }, [finishLoading, locale, startLoading]);
 
-  const dataIsReady = loadedLocale === locale && status !== 'loading';
+  // Hide the page only until the first load. On a language switch, keep the
+  // current content on screen until the new locale's data arrives.
+  const dataIsReady = loadedLocale !== null;
 
   return (
     <PortfolioDataContext.Provider value={{ data, status }}>

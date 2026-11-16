@@ -6,6 +6,13 @@ import {
   getWorkCategoryLabel,
   normalizeWorkCategory,
 } from '@/app/utils/workCategories';
+import {
+  WORK_STATUS_OPTIONS,
+  parseSectionsText,
+  parseStackText,
+  sectionsToText,
+  stackToText,
+} from '@/app/utils/workDetailsFields';
 import { adminFetch } from './adminApi';
 import {
   ClearIcon,
@@ -36,10 +43,19 @@ const emptyWork = {
   descriptionEn: '',
   projectNameKo: '',
   descriptionKo: '',
+  roleEn: '',
+  roleKo: '',
+  sectionsEn: '',
+  sectionsKo: '',
   workCategory: 'development',
   usedTech: '',
+  stackText: '',
+  year: '',
+  status: '',
   projectImage: '',
   projectPreview: '',
+  githubUrl: '',
+  repoPrivate: false,
   sortOrder: 0,
   isPublished: true,
 };
@@ -70,10 +86,19 @@ function workToForm(work) {
     descriptionEn: work.translations?.en?.description || '',
     projectNameKo: work.translations?.ko?.projectName || '',
     descriptionKo: work.translations?.ko?.description || '',
+    roleEn: work.translations?.en?.role || '',
+    roleKo: work.translations?.ko?.role || '',
+    sectionsEn: sectionsToText(work.translations?.en?.sections),
+    sectionsKo: sectionsToText(work.translations?.ko?.sections),
     workCategory: normalizeWorkCategory(work.workCategory),
     usedTech: work.usedTech || '',
+    stackText: stackToText(work.stack),
+    year: work.year ?? '',
+    status: work.status || '',
     projectImage: work.projectImage || '',
     projectPreview: work.projectPreview || '',
+    githubUrl: work.githubUrl || '',
+    repoPrivate: Boolean(work.repoPrivate),
     sortOrder: work.sortOrder || 0,
     isPublished: Boolean(work.isPublished),
   };
@@ -98,18 +123,27 @@ function formToPayload(form) {
     id: form.id || undefined,
     workCategory: normalizeWorkCategory(form.workCategory),
     usedTech: form.usedTech,
+    stack: parseStackText(form.stackText),
+    year: form.year === '' ? null : Number(form.year),
+    status: form.status || null,
     projectImage: form.projectImage,
     projectPreview: form.projectPreview,
+    githubUrl: form.githubUrl,
+    repoPrivate: form.repoPrivate,
     sortOrder: Number(form.sortOrder),
     isPublished: form.isPublished,
     translations: {
       en: {
         projectName: form.projectNameEn,
         description: form.descriptionEn,
+        role: form.roleEn,
+        sections: parseSectionsText(form.sectionsEn),
       },
       ko: {
         projectName: form.projectNameKo || form.projectNameEn,
         description: form.descriptionKo || form.descriptionEn,
+        role: form.roleKo || form.roleEn,
+        sections: parseSectionsText(form.sectionsKo || form.sectionsEn),
       },
     },
   };
@@ -310,6 +344,69 @@ export default function AdminWorksManager() {
           </div>
         </FieldRow>
 
+        <FieldRow label="Role" hint="Shown in the project details, e.g. “Solo · full stack”.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              className={adminInput}
+              value={form.roleEn}
+              onChange={(event) => updateForm('roleEn', event.target.value)}
+              placeholder="English"
+            />
+            <input
+              className={adminInput}
+              value={form.roleKo}
+              onChange={(event) => updateForm('roleKo', event.target.value)}
+              placeholder="Korean"
+            />
+          </div>
+        </FieldRow>
+
+        <FieldRow
+          label="Sections"
+          hint="Separate sections with a blank line. First line is the heading, the rest is the text."
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <textarea
+              className={adminTextarea}
+              value={form.sectionsEn}
+              onChange={(event) => updateForm('sectionsEn', event.target.value)}
+              placeholder={'What I built\nA room dashboard with live speaker status.\n\nChallenges\nLow-latency audio.'}
+            />
+            <textarea
+              className={adminTextarea}
+              value={form.sectionsKo}
+              onChange={(event) => updateForm('sectionsKo', event.target.value)}
+              placeholder="Korean (optional)"
+            />
+          </div>
+        </FieldRow>
+
+        <FieldRow label="Year & status">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              className={adminInput}
+              type="number"
+              min="1990"
+              max="2100"
+              value={form.year}
+              onChange={(event) => updateForm('year', event.target.value)}
+              placeholder="Year, e.g. 2026"
+            />
+            <select
+              className={adminInput}
+              value={form.status}
+              onChange={(event) => updateForm('status', event.target.value)}
+            >
+              <option value="">No status</option>
+              {WORK_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.labels.en}
+                </option>
+              ))}
+            </select>
+          </div>
+        </FieldRow>
+
         <FieldRow
           label="Work type"
           hint="This controls where the post appears in the public Work section."
@@ -344,13 +441,25 @@ export default function AdminWorksManager() {
 
         <FieldRow
           label="Tech stack"
-          hint="Separate each technology with a comma and a space."
+          hint="Separate each technology with a comma and a space. Most important first: the card shows only the first 3."
         >
           <input
             className={adminInput}
             value={form.usedTech}
             onChange={(event) => updateForm('usedTech', event.target.value)}
             placeholder="React, Next.js, Database"
+          />
+        </FieldRow>
+
+        <FieldRow
+          label="Grouped stack"
+          hint="Project details only. One group per line: “Frontend: Next.js, Tailwind CSS”. Leave empty to show the tech stack above as one row."
+        >
+          <textarea
+            className={adminTextarea}
+            value={form.stackText}
+            onChange={(event) => updateForm('stackText', event.target.value)}
+            placeholder={'Frontend: Next.js, Tailwind CSS\nBackend: Node.js, Supabase\nIntegrations: Buy Me a Coffee'}
           />
         </FieldRow>
 
@@ -406,13 +515,39 @@ export default function AdminWorksManager() {
           </div>
         </FieldRow>
 
-        <FieldRow label="Preview URL">
+        <FieldRow
+          label="Preview URL"
+          hint="Live site, or the Behance page for design projects."
+        >
           <input
             className={adminInput}
             value={form.projectPreview}
             onChange={(event) => updateForm('projectPreview', event.target.value)}
             placeholder="https://"
           />
+        </FieldRow>
+
+        <FieldRow
+          label="GitHub URL"
+          hint="Optional. Adds a GitHub button in the project details. If the repo is private, the button is hidden and the details show “Code: Private repo” instead."
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              className={`${adminInput} sm:flex-1`}
+              value={form.githubUrl}
+              onChange={(event) => updateForm('githubUrl', event.target.value)}
+              placeholder="https://github.com/..."
+            />
+            <label className="flex shrink-0 items-center gap-2 text-sm font-semibold text-white">
+              <input
+                className={adminCheckbox.replace('mt-1 ', '')}
+                type="checkbox"
+                checked={form.repoPrivate}
+                onChange={(event) => updateForm('repoPrivate', event.target.checked)}
+              />
+              Private repo
+            </label>
+          </div>
         </FieldRow>
 
         <FieldRow label="Sort order">

@@ -1,32 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, jsonError } from '@/app/utils/adminAuth';
 import { fetchAdminWorks } from '@/app/utils/portfolioSupabase';
-import { normalizeWorkCategory } from '@/app/utils/workCategories';
+import { buildTranslationRows, buildWorkRecord } from '@/app/utils/workPayload';
 
 export const dynamic = 'force-dynamic';
-
-function cleanText(value) {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function cleanInteger(value) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : 0;
-}
-
-function buildTranslationRows(workId, translations = {}) {
-  return ['en', 'ko'].map((locale) => {
-    const fallback = translations.en || {};
-    const item = translations[locale] || fallback;
-
-    return {
-      work_id: workId,
-      locale,
-      project_name: cleanText(item.projectName || fallback.projectName),
-      description: cleanText(item.description || fallback.description),
-    };
-  });
-}
 
 export async function GET(request) {
   const auth = await requireAdmin(request);
@@ -60,12 +37,7 @@ export async function POST(request) {
 
   const { error: workError } = await auth.supabase.from('works').insert({
     id,
-    work_category: normalizeWorkCategory(body.workCategory),
-    used_tech: cleanText(body.usedTech),
-    project_image: cleanText(body.projectImage),
-    project_preview: cleanText(body.projectPreview),
-    sort_order: cleanInteger(body.sortOrder),
-    is_published: Boolean(body.isPublished),
+    ...buildWorkRecord(body),
   });
 
   if (workError) {

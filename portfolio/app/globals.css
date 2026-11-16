@@ -13,6 +13,182 @@
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
+/* ---- Typography tokens ------------------------------------------------
+   Shared text styles. Use these instead of one-off text classes; add a
+   colour/size utility after one only for a deliberate exception. */
+
+@utility type-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+@utility type-section-title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+@utility type-item-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+@utility type-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #8a8a8a;
+}
+
+@utility type-meta {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #d4d4d8;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-meta-secondary {
+  font-size: 12px;
+  line-height: 16px;
+  color: #8a8a8a;
+}
+
+/* ---- Loading screen ----------------------------------------------------
+   Markup: IntroLoader.jsx. Driven by TopLoader.jsx.
+   <html data-intro>: active -> leaving -> done, or skip. Hidden unless the
+   inline script in layout.js marked this visit "active". */
+
+.intro-loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+  background: #000;
+  transition: opacity 400ms ease;
+}
+
+html[data-intro="active"] .intro-loader,
+html[data-intro="leaving"] .intro-loader {
+  display: flex;
+}
+
+html[data-intro="leaving"] .intro-loader {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Lock page scroll while the overlay is up. */
+html[data-intro="active"],
+html[data-intro="leaving"] {
+  overflow: hidden;
+}
+
+.intro-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #7c86ff;
+  animation: intro-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes intro-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.intro-count {
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-size: 128px;
+  font-weight: 200;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.intro-percent {
+  margin-left: 4px;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  color: #71717a;
+}
+
+.intro-track {
+  margin-top: 20px;
+  height: 1px;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+
+/* Grows via transform (GPU), set by TopLoader.jsx. */
+.intro-fill {
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+
+/* Page content fades/slides up in as the overlay fades out. */
+html[data-intro="active"] .intro-page {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+html[data-intro="leaving"] .intro-page {
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+@media (max-width: 639px) {
+  .intro-loader {
+    padding: 24px;
+  }
+
+  .intro-count {
+    font-size: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-dot {
+    animation: none;
+  }
+
+  html[data-intro="leaving"] .intro-loader {
+    transition-duration: 150ms;
+  }
+
+  html[data-intro="active"] .intro-page {
+    transform: none;
+  }
+
+  html[data-intro="leaving"] .intro-page {
+    transition: opacity 150ms ease;
+  }
+}
+
 html {
   position: relative;
   min-height: 100%;

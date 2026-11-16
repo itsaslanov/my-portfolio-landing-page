@@ -53,18 +53,18 @@ export function getWorkCategoryLabel(value, locale = 'en') {
 }
 
 /**
- * Chip + dot colours, kept here so the list rows and the detail modal can't
- * drift apart. Lives in a plain string (not a `.css` file) because Tailwind v4
- * scans source for class names, so these literals are compiled like any other.
+ * Category dot colour, shared by the project cards and the detail modal. Add
+ * a key here when you add a category; unknown categories fall back to the
+ * default's colour.
  */
-export function getWorkCategoryBadgeClass(value) {
-  return normalizeWorkCategory(value) === 'design'
-    ? 'border-rose-300/25 bg-rose-400/[0.13] text-rose-100'
-    : 'border-[#5164ff]/25 bg-[#2F44CE]/[0.12] text-[#cdd4ff]';
-}
+export const WORK_CATEGORY_DOT_COLORS = {
+  development: '#7c86ff',
+  design: '#f87171',
+};
 
-export function getWorkCategoryAccentClass(value) {
-  return normalizeWorkCategory(value) === 'design'
-    ? 'bg-rose-300'
-    : 'bg-[#7f8cff]';
+export function getWorkCategoryDotColor(value) {
+  return (
+    WORK_CATEGORY_DOT_COLORS[normalizeWorkCategory(value)] ||
+    WORK_CATEGORY_DOT_COLORS[WORK_CATEGORY_DEFAULT]
+  );
 }
