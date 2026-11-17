@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
+import { sortSocialLinks } from "@/app/utils/socialLinks";
 
 function ArrowUpRightIcon({ size, className }) {
   return (
@@ -31,7 +32,7 @@ export default function Footer({
 }) {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
-  const { social } = data;
+  const social = sortSocialLinks(data.social);
   const isKo = locale === "ko";
   const currentYear = new Date().getFullYear();
   const status = statusLabel ?? (isKo ? "작업 가능" : "Available for work");
@@ -39,9 +40,9 @@ export default function Footer({
   return (
     <motion.footer
       // px matches the project cards so content lines up with the thumbnails.
-      // No top margin: this border acts as the last project row's divider
-      // (that row drops its own border-bottom), so all rows space evenly.
-      className="border-t border-[#1c1c1c] px-4 pt-12 sm:px-6 sm:pt-16"
+      // mt: section-level space so the footer reads as its own closing block,
+      // not another project row (about 3x the gap between project cards).
+      className="mt-16 px-4 pt-12 sm:mt-24 sm:px-6 sm:pt-16"
       initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-80px" }}
@@ -84,7 +85,11 @@ export default function Footer({
         )}
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-10">
+      {/* data-back-to-top-avoid: the floating back-to-top button lifts above this row. */}
+      <div
+        data-back-to-top-avoid
+        className="mt-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-10"
+      >
         <p className="type-meta-secondary">
           © {currentYear} Aziz · Busan
         </p>

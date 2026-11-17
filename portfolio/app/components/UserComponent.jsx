@@ -10,6 +10,7 @@ import {
 import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
 import LanguageToggle from "@/app/components/LanguageToggle";
+import { sortSocialLinks } from "@/app/utils/socialLinks";
 
 const heroContainer = {
   hidden: { opacity: 0 },
@@ -49,13 +50,6 @@ const statMotion = {
 const CONTACT_EMAIL = "its.aslanov@gmail.com";
 
 // Link row order; anything not listed keeps its original order after these.
-const LINK_ORDER = ["github.com", "linkedin.com", "instagram.com"];
-
-function linkRank(link) {
-  const index = LINK_ORDER.findIndex((host) => String(link).includes(host));
-  return index === -1 ? LINK_ORDER.length : index;
-}
-
 export default function UserComponent() {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
@@ -91,9 +85,7 @@ export default function UserComponent() {
 
   const shortened = shortText(user.about);
   const isShortened = shortened.length < user.about.length;
-  const visibleLinks = [...social]
-    .sort((a, b) => linkRank(a.link) - linkRank(b.link))
-    .slice(0, 3);
+  const visibleLinks = sortSocialLinks(social).slice(0, 3);
   const stats = [
     { label: isKo ? "경력 (년)" : "Years experience", value: "4+" },
     {

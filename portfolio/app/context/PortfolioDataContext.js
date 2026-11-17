@@ -8,7 +8,7 @@ import { getEmptyPortfolioData } from '@/app/utils/portfolioSupabase';
 const PortfolioDataContext = createContext(null);
 
 export function PortfolioDataProvider({ children }) {
-  const { locale } = useLanguage();
+  const { locale, isSwitching } = useLanguage();
   const { finishLoading, startLoading } = useLoader();
   const [data, setData] = useState(() => getEmptyPortfolioData());
   const [status, setStatus] = useState('idle');
@@ -52,10 +52,17 @@ export function PortfolioDataProvider({ children }) {
   // Hide the page only until the first load. On a language switch, keep the
   // current content on screen until the new locale's data arrives.
   const dataIsReady = loadedLocale !== null;
+  // Language switch: hidden while fading out and while the new language's
+  // data loads, so the page never shows a mix of both languages.
+  const swapState = isSwitching || loadedLocale !== locale ? 'out' : 'in';
 
   return (
     <PortfolioDataContext.Provider value={{ data, status }}>
-      {dataIsReady ? children : null}
+      {dataIsReady ? (
+        <div className="lang-swap" data-lang-state={swapState} aria-busy={swapState === 'out'}>
+          {children}
+        </div>
+      ) : null}
     </PortfolioDataContext.Provider>
   );
 }

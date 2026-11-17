@@ -5,11 +5,13 @@ import ExperienceComponent from '@/app/components/ExperienceComponent';
 import WorkComponent from '@/app/components/WorkComponent';
 import Divider from './components/Divider';
 import Footer from '@/app/components/Footer';
+import BackToTop from '@/app/components/BackToTop';
 import { PortfolioDataProvider } from '@/app/context/PortfolioDataContext';
 import { motion } from 'framer-motion';
 
 export default function HomePage() {
   return (
+    <>
     <PortfolioDataProvider>
       <motion.div
         className="mx-auto w-full max-w-[800px] px-5 sm:px-6 lg:px-0"
@@ -25,5 +27,9 @@ export default function HomePage() {
         <Footer />
       </motion.div>
     </PortfolioDataProvider>
+    {/* Outside the provider: its language-switch fade uses a transform,
+        which would make this fixed button jump during a switch. */}
+    <BackToTop />
+    </>
   );
 }

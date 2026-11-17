@@ -7,7 +7,8 @@ const inactiveBackground = 'rgba(255, 255, 255, 0)';
 
 export default function LanguageToggle({ className = '' }) {
 
-  const { locale, setLanguage } = useLanguage();
+  // selectedLocale flips immediately on click, while the page fades out.
+  const { selectedLocale: locale, setLanguage } = useLanguage();
 
   const handleChange = (lang) => {
     if (lang === locale) return;
