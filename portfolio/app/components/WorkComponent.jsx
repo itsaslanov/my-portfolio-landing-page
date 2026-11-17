@@ -319,7 +319,9 @@ function WorkRow({
       variants={rowMotion}
       initial="hidden"
       animate="show"
-      className="group relative border-b border-[#1c1c1c] last:border-b-0"
+      // Every row, including the last, has a divider: the last one closes
+      // the list so the footer below reads as a separate section.
+      className="group relative border-b border-[#1c1c1c]"
       onPointerMove={handlePointerMove}
       onMouseEnter={() => {
         if (canShowHoverPreview() && card.projectImage) setPreview(card);

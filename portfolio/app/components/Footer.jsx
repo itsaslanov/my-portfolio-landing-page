@@ -40,9 +40,9 @@ export default function Footer({
   return (
     <motion.footer
       // px matches the project cards so content lines up with the thumbnails.
-      // mt: section-level space so the footer reads as its own closing block,
-      // not another project row (about 3x the gap between project cards).
-      className="mt-16 px-4 pt-12 sm:mt-24 sm:px-6 sm:pt-16"
+      // The last project row's divider closes the list; this space then
+      // separates the footer as its own section.
+      className="px-4 pt-16 sm:px-6 sm:pt-20"
       initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-80px" }}
