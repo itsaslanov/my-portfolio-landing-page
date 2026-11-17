@@ -12,6 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { usePortfolioData } from "@/app/context/PortfolioDataContext";
 import { formatDateRange } from "../utils/formatDateRange";
+import SectionHeading from "./SectionHeading";
 const headerMotion = {
   hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
   show: {
@@ -199,9 +200,9 @@ export function ExperienceComponent() {
         viewport={{ once: true, margin: "-80px" }}
       >
         <div>
-          <h2 className="type-section-title">
+          <SectionHeading index="02">
             {locale === "ko" ? "경력" : "Experience"}
-          </h2>
+          </SectionHeading>
         </div>
         <span className="hidden text-[13px] text-[#8a8a8a] tabular-nums sm:inline">
           {items.length} {locale === "ko" ? "개" : "items"}

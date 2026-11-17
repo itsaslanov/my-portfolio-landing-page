@@ -22,7 +22,16 @@ import {
   getWorkCategoryDotColor,
   normalizeWorkCategory,
 } from "@/app/utils/workCategories";
+import {
+  closeProjectInUrl,
+  getProjectTrigger,
+  isPlainLeftClick,
+  openProjectInUrl,
+  useProjectSlug,
+} from "@/app/utils/projectUrl";
+import { FEATURED_PROJECT_SLUG } from "@/app/utils/featuredProject";
 import WorkDetails from "./WorkDetails";
+import SectionHeading from "./SectionHeading";
 const sectionMotion = {
   hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
   show: {
@@ -102,7 +111,7 @@ function useIsSmallScreen() {
   );
 }
 
-function parseTechList(usedTech) {
+export function parseTechList(usedTech) {
   if (!usedTech) return [];
 
   // Drop duplicates (case-insensitive) so a tag typed twice shows once.
@@ -133,6 +142,8 @@ function CategoryEyebrow({ category, label }) {
 
 const TAG_CHIP_CLASS =
   "inline-block h-6 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium leading-[22px]";
+// Tech tag chip as shown on the project cards (also used by FeaturedProject).
+export const TECH_TAG_CLASS = `${TAG_CHIP_CLASS} border-[#1f2350] bg-[#0f1124] text-[#9aa1ff]`;
 
 function MoreTechPopover({ tags, locale }) {
   const [open, setOpen] = useState(false);
@@ -236,7 +247,7 @@ function TechTags({ tags, locale, maxTags = 3, maxTagsSmall = 2 }) {
         <span
           key={tech}
           title={tech}
-          className={`${TAG_CHIP_CLASS} min-w-0 truncate border-[#1f2350] bg-[#0f1124] text-[#9aa1ff]`}
+          className={`${TECH_TAG_CLASS} min-w-0 truncate`}
         >
           {tech}
         </span>
@@ -297,15 +308,7 @@ function WorkRow({
   // A real link: plain left-click opens the details modal; modified or
   // middle clicks (and no-JS) go straight to the project.
   const handleReadMoreClick = (event) => {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
+    if (!isPlainLeftClick(event)) return;
 
     event.preventDefault();
     setPreview(null);
@@ -458,30 +461,33 @@ export default function WorkComponent({ maxTags = 3 }) {
   const { locale } = useLanguage();
   const { data } = usePortfolioData();
   const { work } = data;
-  const [selectedWork, setSelectedWork] = useState(null);
+  // Unknown slugs match nothing, so no modal opens. Looks in the full list,
+  // so the featured project's modal (opened from FeaturedProject) works too.
+  const selectedSlug = useProjectSlug();
+  const selectedWork = selectedSlug
+    ? work.find((card) => card.slug === selectedSlug) || null
+    : null;
   const [preview, setPreview] = useState(null);
-  
+
+  // The featured project has its own card above, so it's left out here.
+  const listedWork = work.filter((card) => card.slug !== FEATURED_PROJECT_SLUG);
   const filterCounts = {
-    all: work.length,
-    design: work.filter((card) => normalizeWorkCategory(card.workCategory) === "design").length,
-    development: work.filter((card) => normalizeWorkCategory(card.workCategory) === "development").length,
+    all: listedWork.length,
+    design: listedWork.filter((card) => normalizeWorkCategory(card.workCategory) === "design").length,
+    development: listedWork.filter((card) => normalizeWorkCategory(card.workCategory) === "development").length,
   };
   const [activeFilter, setActiveFilter] = useState("all");
   const panelId = useId();
-  const filteredWork = work.filter((card) =>
+  const filteredWork = listedWork.filter((card) =>
     matchesWorkFilter(card, activeFilter)
   );
 
-
-
   // The "Read more" link that opened the modal gets focus back on close.
-  const [detailsTrigger, setDetailsTrigger] = useState(null);
   const openDetails = (card, trigger) => {
-    setDetailsTrigger(trigger);
-    setSelectedWork(card);
+    openProjectInUrl(card.slug, trigger);
   };
   // Stable so the modal's open/close effect doesn't re-run on every render.
-  const closeDetails = useCallback(() => setSelectedWork(null), []);
+  const closeDetails = useCallback(() => closeProjectInUrl(), []);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -512,9 +518,9 @@ export default function WorkComponent({ maxTags = 3 }) {
         variants={sectionMotion}
       >
         <div className="sm:pb-3">
-          <h2 className="type-section-title">
+          <SectionHeading index="03">
             {locale === "ko" ? "프로젝트" : "Work"}
-          </h2>
+          </SectionHeading>
         </div>
 
         <WorkFilterTabs
@@ -555,10 +561,11 @@ export default function WorkComponent({ maxTags = 3 }) {
       <AnimatePresence>
         {selectedWork && (
           <WorkDetails
+            key={selectedWork._id}
             work={selectedWork}
             techList={parseTechList(selectedWork.usedTech)}
             closeModal={closeDetails}
-            returnFocusEl={detailsTrigger}
+            returnFocusEl={getProjectTrigger()}
           />
         )}
       </AnimatePresence>

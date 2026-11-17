@@ -49,6 +49,30 @@ const statMotion = {
 
 const CONTACT_EMAIL = "its.aslanov@gmail.com";
 
+// The bio text comes from the database (en / ko). Any mention of
+// myspeak.team in it becomes a link.
+const BIO_LINK_TEXT = "myspeak.team";
+const BIO_LINK_URL = "https://myspeak.team";
+
+function withBioLinks(text) {
+  return text.split(BIO_LINK_TEXT).flatMap((part, index) =>
+    index === 0
+      ? [part]
+      : [
+          <a
+            key={index}
+            href={BIO_LINK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-neutral-200 underline decoration-white/20 underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white/50"
+          >
+            {BIO_LINK_TEXT}
+          </a>,
+          part,
+        ]
+  );
+}
+
 // Link row order; anything not listed keeps its original order after these.
 export default function UserComponent() {
   const { locale } = useLanguage();
@@ -242,13 +266,13 @@ export default function UserComponent() {
             >
               <div className="hidden md:block">
                 <span className="leading-[1.85] text-neutral-400 [text-wrap:pretty]">
-                  {user.about}
+                  {withBioLinks(user.about)}
                 </span>
               </div>
 
               <div className="block md:hidden">
                 <span className="break-words text-sm leading-6 sm:text-[14px] sm:leading-[1.75]">
-                  {isExpanded ? user.about : shortened}
+                  {withBioLinks(isExpanded ? user.about : shortened)}
                   {!isExpanded && isShortened && "..."}
                 </span>
 

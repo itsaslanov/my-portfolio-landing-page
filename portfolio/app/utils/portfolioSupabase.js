@@ -4,6 +4,7 @@ import {
   cleanStack,
   normalizeWorkStatus,
 } from './workDetailsFields';
+import { assignWorkSlugs } from './workSlug';
 
 const SUPPORTED_LOCALES = ['en', 'ko'];
 
@@ -119,7 +120,20 @@ export async function fetchPublicPortfolioData(supabase, locale) {
       )
     : null;
 
-  const work = (worksResult.data?.length ? worksResult.data : []).map((item) => {
+  const workRows = worksResult.data?.length ? worksResult.data : [];
+  // Slugs come from the English title, so a project has the same URL in
+  // both languages. English rows are always fetched (see requestedLocales).
+  const workSlugs = assignWorkSlugs(
+    workRows.map((item) => ({
+      storedSlug: item.slug,
+      englishName: (workTranslationsResult.data || []).find(
+        (text) => text.work_id === item.id && text.locale === 'en'
+      )?.project_name,
+      fallbackId: item.id,
+    }))
+  );
+
+  const work = workRows.map((item, index) => {
     const text = preferredTranslation(
       workTranslationsResult.data || [],
       'work_id',
@@ -129,6 +143,7 @@ export async function fetchPublicPortfolioData(supabase, locale) {
 
     return {
       _id: item.id,
+      slug: workSlugs[index],
       workCategory: normalizeWorkCategory(item.work_category),
       usedTech: item.used_tech || '',
       projectImage: item.project_image || '',

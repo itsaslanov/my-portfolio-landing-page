@@ -3,6 +3,7 @@
 import UserComponent from '@/app/components/UserComponent';
 import ExperienceComponent from '@/app/components/ExperienceComponent';
 import WorkComponent from '@/app/components/WorkComponent';
+import FeaturedProject from '@/app/components/FeaturedProject';
 import Divider from './components/Divider';
 import Footer from '@/app/components/Footer';
 import BackToTop from '@/app/components/BackToTop';
@@ -21,6 +22,7 @@ export default function HomePage() {
       >
         <UserComponent />
         <Divider />
+        <FeaturedProject />
         {/* <GithubContributions /> turned off my github contributions as privacy preference */}
         <ExperienceComponent />
         <WorkComponent />

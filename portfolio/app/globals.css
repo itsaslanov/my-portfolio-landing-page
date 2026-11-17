@@ -34,6 +34,25 @@
   color: #fff;
 }
 
+/* Section headings with a small index (SectionHeading.jsx):
+   Featured project, Experience, Work. */
+@utility type-section-label {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #fafafa;
+}
+
+@utility type-section-index {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+}
+
 @utility type-item-title {
   font-size: 22px;
   font-weight: 600;
@@ -65,7 +84,9 @@
 /* ---- Loading screen ----------------------------------------------------
    Markup: IntroLoader.jsx. Driven by TopLoader.jsx.
    <html data-intro>: active -> leaving -> done, or skip. Hidden unless the
-   inline script in layout.js marked this visit "active". */
+   inline script in layout.js marked this visit "active", or a language
+   switch shows it again (entering -> active -> leaving -> done, with
+   data-intro-mode="switch"). */
 
 .intro-loader {
   display: none;
@@ -79,6 +100,7 @@
   transition: opacity 400ms ease;
 }
 
+html[data-intro="entering"] .intro-loader,
 html[data-intro="active"] .intro-loader,
 html[data-intro="leaving"] .intro-loader {
   display: flex;
@@ -89,9 +111,22 @@ html[data-intro="leaving"] .intro-loader {
   pointer-events: none;
 }
 
-/* Lock page scroll while the overlay is up. */
-html[data-intro="active"],
-html[data-intro="leaving"] {
+/* Language switch (data-intro-mode="switch"): the overlay fades in over the
+   page's 200ms fade-out instead of appearing at once. */
+html[data-intro="entering"] .intro-loader {
+  opacity: 0;
+  transition: none;
+}
+
+html[data-intro-mode="switch"][data-intro="active"] .intro-loader {
+  transition-duration: 200ms;
+}
+
+/* Lock page scroll while the first-visit overlay is up. Not on a language
+   switch: the scrollbar would vanish and the page would shift sideways
+   (TopLoader blocks scrolling there instead). */
+html[data-intro="active"]:not([data-intro-mode="switch"]),
+html[data-intro="leaving"]:not([data-intro-mode="switch"]) {
   overflow: hidden;
 }
 
@@ -149,13 +184,14 @@ html[data-intro="leaving"] {
   will-change: transform;
 }
 
-/* Page content fades/slides up in as the overlay fades out. */
-html[data-intro="active"] .intro-page {
+/* Page content fades/slides up in as the overlay fades out (first visit
+   only; on a language switch the .lang-swap wrapper handles the page). */
+html[data-intro="active"]:not([data-intro-mode="switch"]) .intro-page {
   opacity: 0;
   transform: translateY(8px);
 }
 
-html[data-intro="leaving"] .intro-page {
+html[data-intro="leaving"]:not([data-intro-mode="switch"]) .intro-page {
   transition:
     opacity 500ms ease,
     transform 500ms ease;
@@ -180,11 +216,15 @@ html[data-intro="leaving"] .intro-page {
     transition-duration: 150ms;
   }
 
-  html[data-intro="active"] .intro-page {
+  html[data-intro-mode="switch"][data-intro="active"] .intro-loader {
+    transition-duration: 150ms;
+  }
+
+  html[data-intro="active"]:not([data-intro-mode="switch"]) .intro-page {
     transform: none;
   }
 
-  html[data-intro="leaving"] .intro-page {
+  html[data-intro="leaving"]:not([data-intro-mode="switch"]) .intro-page {
     transition: opacity 150ms ease;
   }
 }

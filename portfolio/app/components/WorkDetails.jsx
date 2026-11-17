@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
@@ -12,6 +12,7 @@ import {
   getWorkStatusLabel,
   normalizeWorkStatus,
 } from "@/app/utils/workDetailsFields";
+import { PROJECT_QUERY_PARAM } from "@/app/utils/workSlug";
 
 // Same open/close motion as before: backdrop fades, the panel springs up from
 // a slightly smaller scale, then the content staggers in.
@@ -134,6 +135,84 @@ function LockIcon() {
       <rect x="4" y="11" width="16" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+// Copies https://oaziz.cc/?project=<slug> and briefly shows "Copied".
+function CopyLinkButton({ slug, isKo }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(0);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  const copyLink = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?${PROJECT_QUERY_PARAM}=${encodeURIComponent(slug)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      return; // Clipboard blocked (e.g. insecure context): do nothing.
+    }
+    setCopied(true);
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 1600);
+  };
+
+  const copiedLabel = isKo ? "복사됨" : "Copied";
+
+  return (
+    <button
+      type="button"
+      onClick={copyLink}
+      aria-label={isKo ? "프로젝트 링크 복사" : "Copy link to this project"}
+      className="fixed right-16 top-4 z-20 inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 outline-none backdrop-blur-md transition-colors duration-150 hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 md:absolute md:right-[4.25rem] md:top-5"
+    >
+      {copied ? <CheckIcon /> : <LinkIcon />}
+      <span
+        aria-live="polite"
+        className={`pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded-md border border-white/[0.12] bg-black/70 px-2 py-1 text-xs font-medium text-white backdrop-blur-md transition-opacity duration-150 ${
+          copied ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {copied ? copiedLabel : ""}
+      </span>
+    </button>
   );
 }
 
@@ -289,6 +368,8 @@ export default function WorkDetails({ work, techList = [], closeModal, returnFoc
               <path d="m6 6 12 12" />
             </svg>
           </button>
+
+          {work.slug && <CopyLinkButton slug={work.slug} isKo={isKo} />}
 
           <motion.div variants={contentVariants} initial="hidden" animate="show">
             {work.projectImage && (
