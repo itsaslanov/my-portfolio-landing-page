@@ -140,7 +140,7 @@ export default function FeaturedProject() {
         <div className="relative aspect-video border-b border-[#262626] md:aspect-auto md:border-b-0 md:border-r">
           {project.projectImage && (
             <img
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover featured-img"
               src={project.projectImage}
               alt={project.projectName}
             />

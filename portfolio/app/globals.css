@@ -289,3 +289,8 @@ body {
     font-size: 14px;
   }
 }
+
+.featured-img {
+  object-fit: contain !important;   /* show the whole image, don't crop */
+  background: #050607;   /* fills the empty space above and below */
+}
